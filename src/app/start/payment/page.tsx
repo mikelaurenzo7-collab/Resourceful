@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
 import { PROPERTY_ISSUES, PropertyIssueIcon, clearBrowserWizardProgress, useWizard } from '@/components/intake/WizardLayout';
+import WeakCaseSaleRefusal from '@/components/intake/WeakCaseSaleRefusal';
 import Button from '@/components/ui/Button';
 import { formatPrice, getPriceBreakdown, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
 import PriceBreakdown from '@/components/pricing/PriceBreakdown';
 import { isIndependentValuationPurpose } from '@/lib/assignments/routing';
+import { caseSaleReadinessFromWizard } from '@/lib/intake/case-sale-readiness';
 import { buildEvidenceReadiness, serializeEvidenceReadiness } from '@/lib/intake/evidence-readiness';
 import { buildOwnerStatementPayload, situationAnswersComplete, yearsOwnedLabel } from '@/lib/intake/owner-statements';
 import type { ReviewTier } from '@/types/database';
@@ -411,6 +413,8 @@ export default function PaymentPage() {
     state.reviewTier,
     supportsInstantGuidedFiling
   );
+  const saleReadiness = useMemo(() => caseSaleReadinessFromWizard(state), [state]);
+  const appealSaleRefused = isTaxAppeal && !saleReadiness.appealSaleAllowed;
 
   useEffect(() => {
     setCurrentStep(5);
@@ -561,6 +565,11 @@ export default function PaymentPage() {
       return;
     }
 
+    if (state.serviceType === 'tax_appeal' && !caseSaleReadinessFromWizard(state).appealSaleAllowed) {
+      setCreateError('Resourceful will not sell a tax-appeal case while the evidence is weak or the likely benefit is minimal.');
+      return;
+    }
+
     if (state.serviceType === 'tax_appeal' && jurisdictionGate.status !== 'verified') {
       setCreateError('Checkout stays closed until the filing forum, deadline, authority, and forms are verified.');
       return;
@@ -660,6 +669,26 @@ export default function PaymentPage() {
     : basePrice;
 
   if (!state.clientSecret) {
+    if (appealSaleRefused) {
+      return (
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <header className="mb-10 text-center animate-fade-in">
+            <span className="rf-kicker">Checkout</span>
+            <h1 className="mt-2 font-display text-3xl text-cream">Tax-appeal checkout stays closed</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+              Resourceful does not open appeal or filing payment when the case is weak or the likely benefit is minimal.
+            </p>
+          </header>
+          <WeakCaseSaleRefusal
+            review={saleReadiness}
+            onAddNotice={() => router.push('/start/property')}
+            onDocumentIssues={() => router.push('/start/situation')}
+            onStartOver={() => router.push('/start')}
+          />
+        </main>
+      );
+    }
+
     if (isTaxAppeal && jurisdictionGate.status !== 'verified') {
       return (
         <main className="mx-auto max-w-3xl px-6 py-12">

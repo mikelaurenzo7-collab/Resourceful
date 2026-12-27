@@ -14,6 +14,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { validateReferralCode, applyReferralCode } from '@/lib/services/referral-service';
 import { validateCheckoutService } from '@/lib/services/service-eligibility';
+import { caseSaleReadinessFromReportCreate } from '@/lib/intake/case-sale-readiness';
 import { screenServiceJurisdiction } from '@/lib/services/jurisdiction-eligibility';
 import type { Report } from '@/types/database';
 import { apiLogger } from '@/lib/logger';
@@ -102,6 +103,31 @@ export async function POST(request: NextRequest) {
           error: serviceEligibility.message,
           code: serviceEligibility.code,
           recommendedTier: serviceEligibility.recommendedTier,
+        },
+        { status: 409 }
+      );
+    }
+
+    const saleReadiness = caseSaleReadinessFromReportCreate(d);
+    if (service_type === 'tax_appeal' && !saleReadiness.appealSaleAllowed) {
+      apiLogger.warn(
+        {
+          code: 'WEAK_CASE_SALE_REFUSED',
+          reason: saleReadiness.reason,
+          serviceType: service_type,
+          propertyType: property_type,
+        },
+        '[api/reports] Tax-appeal sale refused for weak evidence or minimal likely benefit'
+      );
+
+      return NextResponse.json(
+        {
+          error: saleReadiness.why,
+          code: 'WEAK_CASE_SALE_REFUSED',
+          reason: saleReadiness.reason,
+          assumptions: saleReadiness.assumptions,
+          missingEvidence: saleReadiness.missingEvidence,
+          nextSteps: saleReadiness.nextSteps,
         },
         { status: 409 }
       );
