@@ -95,16 +95,16 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-pattern flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-10">
-          <a href="/" className="inline-flex flex-col items-center gap-2 mb-6 hover:opacity-80 transition-opacity">
+    <div className="min-h-screen bg-navy-deep px-6 py-12">
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-8">
+          <a href="/" className="mb-6 inline-flex">
             <Wordmark className="text-base" />
           </a>
-          <h1 className="font-display text-3xl text-cream mb-2">Create your case account</h1>
-          <p className="text-cream/55 text-sm">
-            Keep the assessment, evidence, filing proof, and decision in one file.
+          <p className="rf-kicker">New case account</p>
+          <h1 className="mt-2 font-display text-3xl text-cream">Create the account that holds the file.</h1>
+          <p className="mt-3 text-sm text-cream/60">
+            Keep the assessment, evidence, filing proof, and decision in one place.
           </p>
         </div>
 

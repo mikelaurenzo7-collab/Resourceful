@@ -109,3 +109,26 @@ export function getPriceCents(
 export function formatPrice(cents: number): string {
   return `$${(cents / 100).toFixed(0)}`;
 }
+
+export interface PriceBreakdown {
+  baseCents: number;
+  discountCents: number;
+  dueCents: number;
+  hasTaxBillDiscount: boolean;
+}
+
+export function getPriceBreakdown(
+  serviceType: ServiceType,
+  propertyType: PropertyType,
+  reviewTier: ReviewTier = 'auto',
+  hasTaxBill: boolean = false
+): PriceBreakdown {
+  const baseCents = getPriceCents(serviceType, propertyType, reviewTier, false);
+  const dueCents = getPriceCents(serviceType, propertyType, reviewTier, hasTaxBill);
+  return {
+    baseCents,
+    discountCents: Math.max(0, baseCents - dueCents),
+    dueCents,
+    hasTaxBillDiscount: hasTaxBill && dueCents < baseCents,
+  };
+}

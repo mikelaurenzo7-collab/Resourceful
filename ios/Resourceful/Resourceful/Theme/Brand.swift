@@ -68,3 +68,61 @@ struct CaseKicker: View {
             .foregroundStyle(Brand.goldDark)
     }
 }
+
+enum DesignPreview {
+    static var isEnabled: Bool {
+        ProcessInfo.processInfo.arguments.contains("-previewCaseFile")
+    }
+
+    static let summary = CaseSummary(
+        id: "preview-travis-main",
+        propertyAddress: "1842 Willow Creek Drive",
+        city: "Austin",
+        state: "TX",
+        county: "Travis",
+        serviceType: "tax_appeal",
+        propertyType: "residential",
+        status: "delivered",
+        filingStatus: "ready_to_file",
+        filedAt: nil,
+        filingMethod: nil,
+        appealOutcome: nil,
+        deliveredAt: "2026-12-05T16:30:00Z",
+        createdAt: "2026-12-02T15:00:00Z",
+        filedWithProof: false,
+        nextAction: CaseNextAction(
+            code: .fileAppeal,
+            title: "File the protest in your own name",
+            description: "The packet is ready. A packet marked ready is not filed."
+        )
+    )
+
+    static let detail = CaseDetail(
+        id: "preview-travis-main",
+        propertyAddress: "1842 Willow Creek Drive",
+        city: "Austin",
+        state: "TX",
+        county: "Travis",
+        serviceType: "tax_appeal",
+        propertyType: "residential",
+        status: "delivered",
+        filingStatus: "ready_to_file",
+        filedAt: nil,
+        filingMethod: nil,
+        appealOutcome: nil,
+        deliveredAt: "2026-12-05T16:30:00Z",
+        createdAt: "2026-12-02T15:00:00Z",
+        filedWithProof: false,
+        nextAction: summary.nextAction,
+        pin: "03-12-045",
+        reviewTier: "expert_reviewed",
+        photosSkipped: false,
+        photoCount: 6,
+        hasTaxBill: true,
+        outcomeReportedAt: nil,
+        actualSavingsCents: nil,
+        filingProof: FilingProof(confirmationNumber: nil, receiptStoragePath: nil),
+        deadline: CaseDeadline(date: "2027-05-15", rule: "May 15 or 30 days after the notice", confidence: "county_rule"),
+        workfile: WorkfileSummary(delivered: true, pdfAvailable: true, caseStrengthScore: 78)
+    )
+}

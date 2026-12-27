@@ -248,9 +248,11 @@ input:focus, textarea:focus, select:focus {
   transition: max-height 0.4s var(--ease-file), opacity 0.3s ease-out;
 }
 
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--navy-deep); }
 ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 3px; }
+.case-file ::-webkit-scrollbar-track { background: var(--paper); }
+.case-file ::-webkit-scrollbar-thumb { background: var(--paper-rule); }
 
 a > svg, button > svg, [role="img"] > svg { pointer-events: none; }
 

@@ -14,22 +14,33 @@ struct SignInView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Resourceful")
+                            Text("RESOURCEFUL")
+                                .font(.caption.weight(.semibold))
+                                .tracking(1.6)
+                                .foregroundStyle(Brand.gold)
+                            Text("Open the case file")
                                 .font(.largeTitle.weight(.semibold))
                                 .foregroundStyle(Brand.cream)
-                            Text("Sign in to open the case file, capture evidence, and record filing proof.")
+                            Text("Sign in to see the next action, deadline, missing evidence, and what happens after filing.")
                                 .foregroundStyle(Brand.cream.opacity(0.75))
                         }
 
+                        VStack(alignment: .leading, spacing: 10) {
+                            previewRow("Where is my case", "One file from notice to decision")
+                            previewRow("Next action", "The exact step the case still needs")
+                            previewRow("Deadline", "Verified, or flagged until the county confirms it")
+                        }
+                        .padding(16)
+                        .background(Brand.navyLight)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
                         if !AppConfig.isAuthConfigured {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("This build needs the Resourceful Supabase URL and anon key before sign-in can talk to the case API.")
-                                    .foregroundStyle(Brand.cream)
-                            }
-                            .padding(16)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Brand.navyLight)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            Text("This build needs the Resourceful Supabase URL and anon key before sign-in can talk to the case API.")
+                                .foregroundStyle(Brand.cream)
+                                .padding(16)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Brand.navyLight)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
 
                         VStack(spacing: 12) {
@@ -55,7 +66,7 @@ struct SignInView: View {
                         }
 
                         BrandPrimaryButton(
-                            title: "Sign in",
+                            title: "Sign in to the case file",
                             isBusy: isBusy,
                             isDisabled: email.isEmpty || password.isEmpty
                         ) {
@@ -66,7 +77,7 @@ struct SignInView: View {
                             }
                         }
 
-                        Text("Checkout stays on the web. This companion is for daily case work after the account exists.")
+                        Text("Checkout stays on the web. Representation is not sold at instant checkout.")
                             .font(.footnote)
                             .foregroundStyle(Brand.cream.opacity(0.65))
                     }
@@ -82,6 +93,16 @@ struct SignInView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
+        }
+    }
+
+    private func previewRow(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Brand.gold)
+            Text(value)
+                .foregroundStyle(Brand.cream)
         }
     }
 }

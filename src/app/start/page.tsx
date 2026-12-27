@@ -128,15 +128,25 @@ export default function GoalsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-10 sm:px-6 sm:py-12">
-      <header className="mb-6 text-left sm:mb-8 sm:text-center">
-        <span className="rf-kicker">Open a case</span>
-        <h1 className="mt-2 font-display text-3xl text-cream md:text-4xl">
-          What property question are you trying to answer?
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream/60 sm:mx-auto sm:text-base">
-          Choose the decision first. Resourceful then checks the property, evidence, jurisdiction, and scope before payment.
-        </p>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <header className="mb-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div>
+          <span className="rf-kicker">Open a case</span>
+          <h1 className="mt-2 font-display text-3xl text-cream md:text-4xl">
+            Start the file with the decision you need to make.
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream/60 sm:text-base">
+            Resourceful then checks the property, evidence, jurisdiction, and scope before payment.
+          </p>
+        </div>
+        <aside className="rounded-file border border-gold/15 bg-navy-light/35 p-4 text-sm text-cream/65">
+          <p className="rf-kicker">This intake will answer</p>
+          <ul className="mt-2 space-y-1">
+            <li>Where the case starts</li>
+            <li>What evidence is still missing</li>
+            <li>Whether the deadline can be verified</li>
+          </ul>
+        </aside>
       </header>
 
       <section className="mb-6 hidden gap-3 rounded-file border border-gold/15 bg-navy-light/35 p-4 sm:grid sm:grid-cols-3 sm:p-5" aria-label="Intake principles">

@@ -56,10 +56,10 @@ export default function PricingTable() {
           Clear Service Levels
         </span>
         <h2 id="pricing-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
-          Pay for the level of help the case needs
+          Residential prices are $49, $149, and $199
         </h2>
         <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
-          Every package starts with the same evidence standards. The difference is the level of professional review and filing support included. Representation is not sold at instant checkout.
+          Case Analysis, Expert Review, and Guided Filing. A readable tax bill takes 15% off at checkout, where the base price, discount, and amount due are shown separately. Representation is not sold at instant checkout.
         </p>
       </div>
 

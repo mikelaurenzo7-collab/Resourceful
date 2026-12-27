@@ -226,6 +226,11 @@ struct FilingProof: Decodable, Hashable {
         case receiptStoragePathSnake = "receipt_storage_path"
     }
 
+    init(confirmationNumber: String?, receiptStoragePath: String?) {
+        self.confirmationNumber = confirmationNumber
+        self.receiptStoragePath = receiptStoragePath
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         confirmationNumber =

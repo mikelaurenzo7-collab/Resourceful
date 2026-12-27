@@ -182,6 +182,11 @@ struct CaseDetailView: View {
     private func load() async {
         isLoading = true
         errorMessage = nil
+        if DesignPreview.isEnabled {
+            detail = DesignPreview.detail
+            isLoading = false
+            return
+        }
         do {
             detail = try await api.fetchCase(id: caseId)
         } catch {

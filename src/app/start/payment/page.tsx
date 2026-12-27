@@ -7,7 +7,8 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 
 import { PROPERTY_ISSUES, PropertyIssueIcon, clearBrowserWizardProgress, useWizard } from '@/components/intake/WizardLayout';
 import Button from '@/components/ui/Button';
-import { formatPrice, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
+import { formatPrice, getPriceBreakdown, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
+import PriceBreakdown from '@/components/pricing/PriceBreakdown';
 import { isIndependentValuationPurpose } from '@/lib/assignments/routing';
 import { buildEvidenceReadiness, serializeEvidenceReadiness } from '@/lib/intake/evidence-readiness';
 import { buildOwnerStatementPayload, situationAnswersComplete, yearsOwnedLabel } from '@/lib/intake/owner-statements';
@@ -110,11 +111,15 @@ function TierCard({
   tier,
   selected,
   price,
+  basePrice,
+  discounted,
   onSelect,
 }: {
   tier: PurchasableTier;
   selected: boolean;
   price: number;
+  basePrice: number;
+  discounted: boolean;
   onSelect: () => void;
 }) {
   const details = TIER_DETAILS[tier];
@@ -156,7 +161,11 @@ function TierCard({
         ))}
       </ul>
 
-      <p className="font-display text-2xl text-gold">{formatPrice(price)}</p>
+      <p className="text-xs text-cream/45">Base price {formatPrice(basePrice)}</p>
+      {discounted && (
+        <p className="mt-1 text-xs text-cream/45">Tax-bill discount 15% · amount due {formatPrice(price)}</p>
+      )}
+      <p className="mt-1 font-display text-2xl text-gold">{formatPrice(price)}</p>
       <p className="mt-1 text-[10px] leading-relaxed text-cream/35">{details.delivery}</p>
     </button>
   );
@@ -312,10 +321,16 @@ function CheckoutForm() {
 
           <div className="h-px bg-gold/10" />
 
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-cream">Total</span>
-            <span className="font-display text-2xl text-gold">{formatPrice(priceCents)}</span>
-          </div>
+          {state.serviceType && state.propertyType ? (
+            <PriceBreakdown
+              breakdown={getPriceBreakdown(state.serviceType, state.propertyType, selectedTier, state.hasTaxBill)}
+            />
+          ) : (
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-cream">Amount due</span>
+              <span className="font-display text-2xl text-gold">{formatPrice(priceCents)}</span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -569,8 +584,15 @@ export default function PaymentPage() {
           <span className="rf-kicker">Checkout</span>
           <h1 className="mt-2 font-display text-3xl text-cream">Choose the level of support</h1>
           <p className="mx-auto mt-3 max-w-2xl text-cream/60">
-            Residential prices stay $49, $149, and $199. Representation is not sold at instant checkout.
+            Residential base prices are $49, $149, and $199. A readable tax bill takes 15% off. Representation is not sold at instant checkout.
           </p>
+          {state.serviceType && state.propertyType && (
+            <div className="mx-auto mt-5 max-w-sm rounded-file border border-gold/15 bg-navy-light/35 p-4 text-left">
+              <PriceBreakdown
+                breakdown={getPriceBreakdown(state.serviceType, state.propertyType, selectedTier, state.hasTaxBill)}
+              />
+            </div>
+          )}
         </header>
 
         <div className="space-y-6 animate-slide-up">
@@ -594,6 +616,10 @@ export default function PaymentPage() {
                 price={state.serviceType && state.propertyType
                   ? getPriceCents(state.serviceType, state.propertyType, tier, state.hasTaxBill)
                   : 0}
+                basePrice={state.serviceType && state.propertyType
+                  ? getPriceCents(state.serviceType, state.propertyType, tier, false)
+                  : 0}
+                discounted={Boolean(state.hasTaxBill)}
                 onSelect={() => handleTierSelect(tier)}
               />
             ))}

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getPriceForReport,
   getPriceCents,
+  getPriceBreakdown,
   formatPrice,
   PRICING,
   PRICING_EXPERT,
@@ -20,6 +21,25 @@ describe('formatPrice', () => {
 describe('TAX_BILL_DISCOUNT', () => {
   it('is 15%', () => {
     expect(TAX_BILL_DISCOUNT).toBe(0.15);
+  });
+});
+
+describe('getPriceBreakdown', () => {
+  it('keeps the residential ladder visible when a tax-bill discount applies', () => {
+    expect(getPriceBreakdown('tax_appeal', 'residential', 'auto', true)).toEqual({
+      baseCents: 4900,
+      discountCents: 700,
+      dueCents: 4200,
+      hasTaxBillDiscount: true,
+    });
+    expect(getPriceBreakdown('tax_appeal', 'residential', 'expert_reviewed', true).dueCents).toBe(12700);
+    expect(getPriceBreakdown('tax_appeal', 'residential', 'guided_filing', true).dueCents).toBe(16900);
+    expect(getPriceBreakdown('tax_appeal', 'residential', 'auto', false)).toEqual({
+      baseCents: 4900,
+      discountCents: 0,
+      dueCents: 4900,
+      hasTaxBillDiscount: false,
+    });
   });
 });
 

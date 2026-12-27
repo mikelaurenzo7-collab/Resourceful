@@ -174,22 +174,22 @@ export default function Hero() {
 
   return (
     <section className="relative overflow-hidden bg-navy-deep">
-      <div className="relative z-10 mx-auto max-w-marketing px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28">
-        <div className="text-center">
+      <div className="relative z-10 mx-auto grid max-w-marketing gap-10 px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+        <div>
           <p className="rf-kicker">Property assessment case file</p>
 
-          <h1 className="mx-auto mt-4 max-w-4xl font-display text-[2.15rem] leading-[1.12] tracking-tight text-cream sm:text-5xl md:text-6xl">
+          <h1 className="mt-4 max-w-3xl font-display text-[2.15rem] leading-[1.12] tracking-tight text-cream sm:text-5xl">
             Keep the whole assessment case{' '}
             <span className="italic text-gold-light">in one file.</span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg">
             Resourceful takes the owner from the assessment notice to evidence, the correct filing,
             hearing preparation, and a recorded decision. The workfile is reviewed before delivery,
             and a packet marked ready is not filed.
           </p>
 
-          <div className="mx-auto mt-8 max-w-xl">
+          <div className="mt-8 max-w-xl">
             <div ref={containerRef} className="relative">
               <label htmlFor="hero-property-address" className="sr-only">
                 Property address
@@ -305,20 +305,40 @@ export default function Hero() {
             <Link href={ctaHref} className="rf-btn rf-btn-primary px-8">
               Open a case
             </Link>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-cream/50">
-              <span>Deadline and evidence gaps first</span>
-              <span className="hidden text-cream/20 sm:inline">•</span>
-              <span>Reviewed workfile, not a black-box score</span>
-              <span className="hidden text-cream/20 sm:inline">•</span>
-              <span>Filing proof before “filed”</span>
-            </div>
-            <p className="mx-auto mt-3 max-w-2xl text-[11px] leading-relaxed text-cream/35">
+            <p className="mt-3 max-w-xl text-[11px] leading-relaxed text-cream/35">
               Screening does not guarantee appeal eligibility, a reduced assessment, or tax savings.
               Filing rules and deadlines vary by jurisdiction.
             </p>
           </div>
         </div>
+
+        <aside className="rounded-file border border-gold/20 bg-navy-light/45 p-5" aria-label="Sample case file">
+          <p className="rf-kicker">Sample case file</p>
+          <h2 className="mt-2 font-display text-2xl text-cream">1842 Willow Creek Drive</h2>
+          <p className="mt-1 text-sm text-cream/55">Austin, TX · Tax appeal</p>
+          <dl className="mt-5 space-y-3 text-sm">
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Where is my case</dt>
+              <dd className="mt-1 text-cream">Workfile delivered. Packet ready, not filed.</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Next action</dt>
+              <dd className="mt-1 text-cream">File the protest in your own name.</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Deadline</dt>
+              <dd className="mt-1 text-cream">May 15, 2027 · confirm with the county</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Evidence missing</dt>
+              <dd className="mt-1 text-cream">Hearing exhibits still recommended</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">What happens next</dt>
+              <dd className="mt-1 text-cream">Record a confirmation number or receipt after filing.</dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </section>
   );

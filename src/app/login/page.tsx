@@ -10,7 +10,6 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get('redirect') || '/dashboard';
-  // Prevent open redirect — only allow relative paths
   const redirect = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/dashboard';
   const callbackError = searchParams.get('error');
   const [email, setEmail] = useState('');
@@ -43,9 +42,6 @@ function LoginForm() {
       });
 
       if (authError) {
-        // Translate common Supabase errors to user-friendly messages.
-        // Raw Supabase messages are never shown — Sentry captures the thrown
-        // Error for server-side debugging.
         if (authError.message.includes('schema') || authError.message.includes('relation')) {
           throw new Error('A temporary system error occurred. Please try again in a few minutes.');
         }
@@ -68,74 +64,88 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-pattern flex items-center justify-center px-6">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-10">
-          <a href="/" className="mb-6 inline-flex hover:opacity-80">
+    <div className="min-h-screen bg-navy-deep">
+      <div className="mx-auto grid min-h-screen max-w-5xl lg:grid-cols-2">
+        <section className="flex flex-col justify-center px-6 py-12 sm:px-10">
+          <a href="/" className="mb-8 inline-flex">
             <Wordmark className="text-base" />
           </a>
-          <h1 className="font-display text-3xl text-cream mb-2">Open your case file</h1>
-          <p className="text-cream/55 text-sm">Sign in to see the next action, deadline, and evidence still needed.</p>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="card-premium rounded-xl p-8 space-y-6">
-          {error && (
-            <div role="alert" className="rounded-lg bg-red-900/20 border border-red-500/20 p-3 text-sm text-red-400">
-              {error}
+          <p className="rf-kicker">Case file access</p>
+          <h1 className="mt-3 font-display text-4xl text-cream">Open the file and see the next step.</h1>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-cream/60">
+            Sign in to see where the case stands, the deadline, missing evidence, and what happens after the next action.
+          </p>
+          <dl className="mt-8 space-y-3 text-sm">
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Where is my case</dt>
+              <dd className="mt-1 text-cream/70">One dashboard for the current file and earlier cases.</dd>
             </div>
-          )}
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">What happens next</dt>
+              <dd className="mt-1 text-cream/70">Workfile review, filing proof, hearing prep, and the decision.</dd>
+            </div>
+          </dl>
+        </section>
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-cream/80 mb-2">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-              autoComplete="email"
-              className="w-full rounded-lg border border-gold/20 bg-navy-deep/60 px-4 py-3 text-cream placeholder:text-cream/30 focus:border-gold focus:ring-2 focus:ring-gold/15 focus:outline-none transition-all"
-            />
-          </div>
+        <section className="flex items-center px-6 py-12 sm:px-10">
+          <div className="w-full">
+            <form onSubmit={handleSubmit} className="rounded-file border border-gold/15 bg-navy-light/40 p-6 space-y-5 sm:p-8">
+              {error && (
+                <div role="alert" className="rounded-lg border border-red-500/20 bg-red-900/20 p-3 text-sm text-red-400">
+                  {error}
+                </div>
+              )}
 
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label htmlFor="password" className="block text-sm font-medium text-cream/80">
-                Password
-              </label>
-              <a href="/auth/reset-password" className="text-xs text-gold/70 hover:text-gold transition-colors">
-                Forgot password?
+              <div>
+                <label htmlFor="email" className="mb-2 block text-sm font-medium text-cream/80">
+                  Email Address
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  autoComplete="email"
+                  className="w-full rounded-md border border-gold/20 bg-navy-deep/60 px-4 py-3 text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/15"
+                />
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label htmlFor="password" className="block text-sm font-medium text-cream/80">
+                    Password
+                  </label>
+                  <a href="/auth/reset-password" className="text-xs text-gold/70 hover:text-gold">
+                    Forgot password?
+                  </a>
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  autoComplete="current-password"
+                  className="w-full rounded-md border border-gold/20 bg-navy-deep/60 px-4 py-3 text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/15"
+                />
+              </div>
+
+              <Button type="submit" size="lg" fullWidth loading={loading}>
+                Sign in to the case file
+              </Button>
+            </form>
+
+            <p className="mt-6 text-sm text-cream/40">
+              Don&apos;t have an account?{' '}
+              <a href="/signup" className="font-medium text-gold hover:text-gold-light">
+                Create one
               </a>
-            </div>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-              autoComplete="current-password"
-              className="w-full rounded-lg border border-gold/20 bg-navy-deep/60 px-4 py-3 text-cream placeholder:text-cream/30 focus:border-gold focus:ring-2 focus:ring-gold/15 focus:outline-none transition-all"
-            />
+            </p>
           </div>
-
-          <Button type="submit" size="lg" fullWidth loading={loading}>
-            Sign In
-          </Button>
-        </form>
-
-        {/* Footer link */}
-        <p className="text-center mt-6 text-sm text-cream/40">
-          Don&apos;t have an account?{' '}
-          <a href="/signup" className="text-gold hover:text-gold-light transition-colors font-medium">
-            Create one
-          </a>
-        </p>
+        </section>
       </div>
     </div>
   );
@@ -144,8 +154,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-pattern flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+      <div className="flex min-h-screen items-center justify-center bg-navy-deep">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
       </div>
     }>
       <LoginForm />

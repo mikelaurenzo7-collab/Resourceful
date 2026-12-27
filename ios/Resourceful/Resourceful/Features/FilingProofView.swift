@@ -30,6 +30,9 @@ struct FilingProofView: View {
                     Section {
                         Text("A packet marked ready is not filed. Date and method alone do not mark this appeal filed. Record a confirmation number or a receipt photo.")
                             .font(.footnote)
+                        Text("Filing is confirmed only after durable proof is on the case.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                     Section("Filing") {
                         DatePicker("Filed on", selection: $filedAt, in: ...Date(), displayedComponents: .date)
@@ -90,6 +93,10 @@ struct FilingProofView: View {
     }
 
     private func save() async {
+        if DesignPreview.isEnabled {
+            message = "Preview only. Filing proof was not recorded."
+            return
+        }
         isSaving = true
         defer { isSaving = false }
         let formatter = DateFormatter.isoDate

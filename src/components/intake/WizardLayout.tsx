@@ -461,6 +461,12 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
               <span className="ml-2 text-cream/35">{WIZARD_STEPS[currentStep - 1]?.label}</span>
             </div>
           </div>
+          <div className="h-1 bg-navy-light">
+            <div
+              className="h-1 bg-gold"
+              style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+            />
+          </div>
         </header>
 
         {/* Step content */}

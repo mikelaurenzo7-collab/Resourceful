@@ -19,15 +19,17 @@ export default function CaseBottomNav({ caseId }: CaseBottomNavProps) {
   const searchParams = useSearchParams();
   const activeTab = searchParams.get('tab');
 
+  const preview = pathname.startsWith('/preview');
   const hrefFor = (id: (typeof TABS)[number]['id']) => {
-    if (id === 'case') return '/dashboard';
-    if (!caseId) return '/dashboard';
+    if (id === 'case') return preview ? '/preview/dashboard' : '/dashboard';
+    if (!caseId) return preview ? '/preview/dashboard' : '/dashboard';
+    if (preview) return `/preview/case?tab=${id}`;
     return `/report/${caseId}?tab=${id}`;
   };
 
   const isActive = (id: (typeof TABS)[number]['id']) => {
-    if (id === 'case') return pathname === '/dashboard';
-    if (!pathname.startsWith('/report/')) return false;
+    if (id === 'case') return pathname === '/dashboard' || pathname === '/preview/dashboard';
+    if (!pathname.startsWith('/report/') && pathname !== '/preview/case') return false;
     if (id === 'evidence') return activeTab === 'evidence';
     if (id === 'file') return activeTab === 'file';
     return activeTab === 'decision' || activeTab === 'hearing';

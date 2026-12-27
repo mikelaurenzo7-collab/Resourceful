@@ -5,7 +5,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if authStore.isRestoring {
+            if DesignPreview.isEnabled {
+                CaseHomeView()
+            } else if authStore.isRestoring {
                 ZStack {
                     Brand.paper.ignoresSafeArea()
                     ProgressView("Loading case file…")
@@ -18,5 +20,6 @@ struct RootView: View {
                 SignInView()
             }
         }
+        .preferredColorScheme(authStore.isSignedIn || DesignPreview.isEnabled ? .light : .dark)
     }
 }

@@ -26,6 +26,9 @@ struct OutcomeView: View {
                     Section {
                         Text("Record the board decision after filing proof is on record. A winning outcome needs the new assessed value.")
                             .font(.footnote)
+                        Text("Unsigned work remains an AI-assisted valuation analysis, not a certified appraisal.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                     if requiresProof && !filedWithProof {
                         Section {
@@ -66,6 +69,10 @@ struct OutcomeView: View {
     }
 
     private func save() async {
+        if DesignPreview.isEnabled {
+            message = "Preview only. The outcome was not recorded."
+            return
+        }
         isSaving = true
         defer { isSaving = false }
         do {

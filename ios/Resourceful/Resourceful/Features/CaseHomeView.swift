@@ -129,6 +129,12 @@ struct CaseHomeView: View {
     private func load() async {
         isLoading = true
         errorMessage = nil
+        if DesignPreview.isEnabled {
+            cases = [DesignPreview.summary]
+            featured = DesignPreview.detail
+            isLoading = false
+            return
+        }
         do {
             _ = try await api.fetchSession()
             let listed = try await api.listCases()
