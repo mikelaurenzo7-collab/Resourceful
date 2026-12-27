@@ -38,27 +38,29 @@ function cookCountyRule() {
   };
 }
 
-function deliveredReport(overrides: {
+function previewReport(overrides: {
   id: string;
   address: string;
+  status: 'intake' | 'delivered';
   filing_status: string;
   filed_at?: string | null;
   filing_method?: string | null;
 }) {
+  const delivered = overrides.status === 'delivered';
   return {
     id: overrides.id,
     service_type: 'tax_appeal' as const,
     property_address: overrides.address,
-    status: 'delivered' as const,
+    status: overrides.status,
     desired_outcome: 'The assessment is higher than nearby sales.',
-    pipeline_last_completed_stage: 'stage-8-delivery',
+    pipeline_last_completed_stage: delivered ? 'stage-8-delivery' : null,
     pipeline_error_log: null,
     photos_skipped: false,
     created_at: '2026-12-02T15:00:00Z',
-    pipeline_started_at: '2026-12-02T16:00:00Z',
-    pipeline_completed_at: '2026-12-04T18:00:00Z',
-    approved_at: '2026-12-05T14:00:00Z',
-    delivered_at: '2026-12-05T16:30:00Z',
+    pipeline_started_at: delivered ? '2026-12-02T16:00:00Z' : null,
+    pipeline_completed_at: delivered ? '2026-12-04T18:00:00Z' : null,
+    approved_at: delivered ? '2026-12-05T14:00:00Z' : null,
+    delivered_at: delivered ? '2026-12-05T16:30:00Z' : null,
     filing_status: overrides.filing_status,
     filed_at: overrides.filed_at ?? null,
     filing_method: overrides.filing_method ?? null,
@@ -86,10 +88,11 @@ export function buildJourneyCPreviewCase(id: JourneyCPreviewStateId): JourneyCPr
         assignedOperator: null,
       };
       const view = buildCaseView({
-        report: deliveredReport({
+        report: previewReport({
           id: 'preview-journey-c-closed-window',
           address: '412 Burnham Avenue',
-          filing_status: 'ready_to_file',
+          status: 'intake',
+          filing_status: 'not_started',
         }),
         countyRule: cookCountyRule(),
         jurisdiction,
@@ -124,10 +127,11 @@ export function buildJourneyCPreviewCase(id: JourneyCPreviewStateId): JourneyCPr
         assignedOperator: null,
       };
       const view = buildCaseView({
-        report: deliveredReport({
+        report: previewReport({
           id: 'preview-journey-c-entity-owner',
           address: '200 West Madison Street',
-          filing_status: 'ready_to_file',
+          status: 'intake',
+          filing_status: 'not_started',
         }),
         countyRule: cookCountyRule(),
         jurisdiction,
@@ -162,9 +166,10 @@ export function buildJourneyCPreviewCase(id: JourneyCPreviewStateId): JourneyCPr
         assignedOperator: null,
       };
       const view = buildCaseView({
-        report: deliveredReport({
+        report: previewReport({
           id: 'preview-journey-c-rejected-filing',
           address: '88 West Schiller Street',
+          status: 'delivered',
           filing_status: 'rejected',
           filed_at: '2026-12-18',
           filing_method: 'online',

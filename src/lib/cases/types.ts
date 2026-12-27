@@ -53,6 +53,8 @@ export const CASE_NEXT_ACTION_KINDS = [
   'wait_for_support',
   'review_analysis',
   'verify_deadline',
+  'window_closed',
+  'counsel_review',
   'verify_authority',
   'correct_filing',
   'file_appeal',

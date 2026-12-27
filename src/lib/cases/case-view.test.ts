@@ -483,6 +483,10 @@ describe('case next-action mapping', () => {
     expect(caseView.deadline?.date).toBeNull();
     expect(caseView.deadline?.requiresVerification).toBe(true);
     expect(caseView.deadline?.displayText).toMatch(/will not promise a current filing deadline/i);
+    expect(caseView.nextAction.kind).toBe('window_closed');
+    expect(caseView.nextAction.title).toMatch(/window closed/i);
+    expect(happensNextLabel(caseView.nextAction.kind)).toBe('No deadline promised');
+    expect(caseView.nextAction.description).not.toMatch(/confirm the current county deadline/i);
     expect(caseView.verificationTasks.some((task) => task.topic === 'deadline')).toBe(true);
   });
 
@@ -502,8 +506,9 @@ describe('case next-action mapping', () => {
       },
     });
 
-    expect(caseView.nextAction.kind).toBe('verify_authority');
+    expect(caseView.nextAction.kind).toBe('counsel_review');
     expect(caseView.nextAction.title).toMatch(/counsel/i);
+    expect(happensNextLabel(caseView.nextAction.kind)).toBe('Qualified counsel review');
     expect(caseView.nextAction.description).not.toMatch(/file in your own name/i);
     expect(caseView.verificationTasks.some((task) => task.topic === 'filing_authority')).toBe(true);
   });

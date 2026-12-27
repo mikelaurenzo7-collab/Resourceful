@@ -6,6 +6,8 @@ describe('journey C preview fixtures', () => {
     const preview = buildJourneyCPreviewCase('closed-window');
     expect(preview.journey.kind).toBe('closed_window');
     expect(preview.view.deadline?.date).toBeNull();
+    expect(preview.view.nextAction.kind).toBe('window_closed');
+    expect(preview.view.timeline.find((step) => step.id === 'payment')?.title).toBe('Payment not collected');
     expect(preview.checkoutClosed).toBe(true);
     expect(preview.view.verificationTasks[0]?.owner).toBeNull();
   });
@@ -15,6 +17,7 @@ describe('journey C preview fixtures', () => {
     expect(preview.journey.kind).toBe('entity_owner');
     expect(preview.view.nextAction.title).toMatch(/counsel/i);
     expect(preview.view.nextAction.description).not.toMatch(/self-filing is available/i);
+    expect(preview.view.timeline.find((step) => step.id === 'payment')?.title).toBe('Payment not collected');
   });
 
   it('shows a rejected filing as rejected after an upload', () => {

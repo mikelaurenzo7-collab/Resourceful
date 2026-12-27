@@ -178,8 +178,10 @@ function buildTimeline(input: {
     ),
     step(
       'payment',
-      'Payment received',
-      'Checkout is complete and the case can move into evidence collection.',
+      paymentComplete ? 'Payment received' : 'Payment not collected',
+      paymentComplete
+        ? 'Checkout is complete and the case can move into evidence collection.'
+        : 'Checkout stays closed. No payment is collected until the filing window, ownership, and authority are verified.',
       paymentComplete,
       paymentComplete ? report.pipeline_started_at ?? report.created_at : null
     ),
@@ -312,6 +314,10 @@ export function happensNextLabel(kind: CaseNextAction['kind']): string {
       return 'Use the reviewed figures';
     case 'verify_deadline':
       return 'Confirm the county date';
+    case 'window_closed':
+      return 'No deadline promised';
+    case 'counsel_review':
+      return 'Qualified counsel review';
     case 'verify_authority':
       return 'File in your own name';
     case 'correct_filing':
@@ -344,6 +350,26 @@ function buildNextAction(input: {
   const { report, taxAppeal, filing, deadlineRequiresVerification, countyRule, journeyKind } = input;
   const href = reportHref(report.id);
   const statusMessage = getCustomerStatusMessage(report.status, report.pipeline_error_log);
+
+  if (taxAppeal && journeyKind === 'closed_window') {
+    return action(
+      'window_closed',
+      'Township window closed',
+      'This township filing window is closed. Resourceful will not promise a filing deadline. Checkout stays closed and no payment is collected.',
+      href,
+      true
+    );
+  }
+
+  if (taxAppeal && journeyKind === 'entity_owner') {
+    return action(
+      'counsel_review',
+      'Route for qualified counsel review',
+      'Board of Review individual-owner self-filing is not offered for an entity owner. A licensed attorney must review this case. Checkout stays closed.',
+      href,
+      true
+    );
+  }
 
   switch (report.status) {
     case 'intake':
@@ -440,16 +466,6 @@ function buildNextAction(input: {
       'correct_filing',
       'Correct the rejected filing',
       'This filing is rejected, not accepted. An upload alone does not prove acceptance. Correct the packet and wait for durable acceptance proof.',
-      href,
-      true
-    );
-  }
-
-  if (journeyKind === 'entity_owner') {
-    return action(
-      'verify_authority',
-      'Route for qualified counsel review',
-      'Board of Review individual-owner self-filing is not offered for an entity owner. A licensed attorney must review this case. Checkout stays closed.',
       href,
       true
     );

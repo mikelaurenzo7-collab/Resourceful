@@ -12,6 +12,7 @@ export default function DeadlineCard({ deadline }: { deadline: CaseDeadline | nu
   if (!deadline) return null;
 
   const urgent = deadline.urgencyLevel === 'critical' || deadline.urgencyLevel === 'urgent';
+  const closedWindow = deadline.date == null && /will not promise|window is closed/i.test(deadline.displayText);
 
   return (
     <section
@@ -27,11 +28,13 @@ export default function DeadlineCard({ deadline }: { deadline: CaseDeadline | nu
       <p className="mt-2 font-display text-2xl text-ink">
         {deadline.date
           ? formatCalendarDate(deadline.date)
-          : 'Verify with the county'}
+          : closedWindow
+            ? 'No deadline promised'
+            : 'Verify with the county'}
       </p>
       <p className="mt-2 text-sm text-ink-muted">{deadline.displayText}</p>
       <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-        <span className="rf-stamp">{CONFIDENCE_LABEL[deadline.confidence]}</span>
+        <span className="rf-stamp">{closedWindow ? 'Window closed' : CONFIDENCE_LABEL[deadline.confidence]}</span>
         {deadline.daysRemaining != null && (
           <span className="rounded-sm border border-paper-rule px-2 py-1 text-ink-muted">
             {deadline.daysRemaining} day{deadline.daysRemaining === 1 ? '' : 's'} remaining
@@ -39,7 +42,7 @@ export default function DeadlineCard({ deadline }: { deadline: CaseDeadline | nu
         )}
         {deadline.requiresVerification && (
           <span className="rounded-sm border border-amber-700/30 px-2 py-1 text-amber-900">
-            Confirm before filing
+            {closedWindow ? 'No deadline promised' : 'Confirm before filing'}
           </span>
         )}
       </div>
