@@ -146,18 +146,19 @@ struct CaseNextAction: Decodable, Hashable {
 
 enum NextActionCode: String, Decodable, Hashable {
     case completeIntake = "complete_intake"
-    case waitForAnalysis = "wait_for_analysis"
+    case addPhotos = "add_photos"
     case addEvidence = "add_evidence"
+    case waitForAnalysis = "wait_for_analysis"
     case waitForReview = "wait_for_review"
-    case reviewWorkfile = "review_workfile"
+    case waitForSupport = "wait_for_support"
+    case reviewAnalysis = "review_analysis"
+    case verifyDeadline = "verify_deadline"
+    case verifyAuthority = "verify_authority"
     case fileAppeal = "file_appeal"
     case recordFilingProof = "record_filing_proof"
-    case prepareHearing = "prepare_hearing"
-    case recordOutcome = "record_outcome"
-    case waitForDecision = "wait_for_decision"
-    case caseComplete = "case_complete"
-    case waitForRevision = "wait_for_revision"
-    case contactSupport = "contact_support"
+    case prepareForHearing = "prepare_for_hearing"
+    case recordDecision = "record_decision"
+    case none
     case unknown
 
     init(from decoder: Decoder) throws {
@@ -167,11 +168,11 @@ enum NextActionCode: String, Decodable, Hashable {
 
     var opensCapture: Bool {
         switch self {
-        case .addEvidence:
+        case .addPhotos, .addEvidence:
             return true
-        case .completeIntake, .waitForAnalysis, .waitForReview, .reviewWorkfile, .fileAppeal,
-             .recordFilingProof, .prepareHearing, .recordOutcome, .waitForDecision, .caseComplete,
-             .waitForRevision, .contactSupport, .unknown:
+        case .completeIntake, .waitForAnalysis, .waitForReview, .waitForSupport, .reviewAnalysis,
+             .verifyDeadline, .verifyAuthority, .fileAppeal, .recordFilingProof, .prepareForHearing,
+             .recordDecision, .none, .unknown:
             return false
         }
     }
@@ -180,20 +181,20 @@ enum NextActionCode: String, Decodable, Hashable {
         switch self {
         case .fileAppeal, .recordFilingProof:
             return true
-        case .completeIntake, .waitForAnalysis, .addEvidence, .waitForReview, .reviewWorkfile,
-             .prepareHearing, .recordOutcome, .waitForDecision, .caseComplete, .waitForRevision,
-             .contactSupport, .unknown:
+        case .completeIntake, .addPhotos, .addEvidence, .waitForAnalysis, .waitForReview,
+             .waitForSupport, .reviewAnalysis, .verifyDeadline, .verifyAuthority, .prepareForHearing,
+             .recordDecision, .none, .unknown:
             return false
         }
     }
 
     var opensOutcome: Bool {
         switch self {
-        case .recordOutcome, .waitForDecision:
+        case .recordDecision:
             return true
-        case .completeIntake, .waitForAnalysis, .addEvidence, .waitForReview, .reviewWorkfile,
-             .fileAppeal, .recordFilingProof, .prepareHearing, .caseComplete, .waitForRevision,
-             .contactSupport, .unknown:
+        case .completeIntake, .addPhotos, .addEvidence, .waitForAnalysis, .waitForReview,
+             .waitForSupport, .reviewAnalysis, .verifyDeadline, .verifyAuthority, .fileAppeal,
+             .recordFilingProof, .prepareForHearing, .none, .unknown:
             return false
         }
     }

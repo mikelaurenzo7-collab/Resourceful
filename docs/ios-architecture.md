@@ -71,25 +71,24 @@ Sensitive fields such as payment identifiers, follow-up tokens, admin notes, and
 
 ### Next action
 
-The API maps the current report and filing status to one action code:
+The API maps the current report, filing proof, and county rules through `src/lib/cases/` so web and iOS show the same next action. The response keeps `next_action.code` as the shared action kind:
 
 | Code | When |
 | --- | --- |
 | `complete_intake` | Checkout is unfinished |
-| `add_evidence` | Photos or other evidence are still needed |
+| `add_photos` | Photo review is waiting on owner photographs |
+| `add_evidence` | The workfile cannot support a value without more evidence |
 | `wait_for_analysis` | The pipeline is running |
 | `wait_for_review` | Quality review or delivery is in progress |
-| `review_workfile` | A non-appeal analysis is ready |
+| `wait_for_support` | A technical pipeline failure needs staff review |
+| `review_analysis` | A non-appeal analysis is ready |
+| `verify_deadline` | The county filing deadline is unknown or unverified |
+| `verify_authority` | Representation authority is unverified |
 | `file_appeal` | A delivered tax-appeal workfile is ready to file |
-| `record_filing_proof` | Date and method were saved without confirmation or a receipt |
-| `prepare_hearing` | Filing proof is on record and a hearing is scheduled |
-| `record_outcome` | Filing proof is on record and no decision is stored |
-| `wait_for_decision` | The owner reported a pending decision |
-| `case_complete` | A final outcome is recorded |
-| `wait_for_revision` | Quality review requested corrections |
-| `contact_support` | A technical pipeline failure needs staff review |
-
-When a shared case model lands in `src/lib/cases/`, this mapping should move there. Until then, `/api/app/v1` maps existing reports and filing status.
+| `record_filing_proof` | Date and method were saved without confirmation, a receipt, or tracking |
+| `prepare_for_hearing` | Filing proof is on record and a hearing is typically required |
+| `record_decision` | Filing proof is on record and the owner should save the decision |
+| `none` | A final outcome is recorded |
 
 ### Photo upload
 

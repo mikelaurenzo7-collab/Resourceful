@@ -16,6 +16,21 @@ describe('filingProofFromFormSubmission', () => {
       receiptRecorded: true,
     });
   });
+
+  it('reads confirmation and receipt proof stored by the customer app API', () => {
+    expect(
+      filingProofFromFormSubmission({
+        confirmation_number: null,
+        notes: 'filing_proof:{"confirmation_number":null,"receipt_storage_path":"rpt_1/other_00_receipt.jpg"}',
+        submission_status: 'submitted',
+        prefill_data: null,
+      })
+    ).toEqual({
+      confirmationNumber: null,
+      trackingNumber: null,
+      receiptRecorded: true,
+    });
+  });
 });
 
 describe('toCaseCountyRuleInput', () => {

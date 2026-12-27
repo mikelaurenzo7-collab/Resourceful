@@ -2,19 +2,25 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getReportById, getReportWithDetails, type ReportWithDetails } from '@/lib/repository/reports';
 import type { AppAuthSuccess } from '@/lib/supabase/request-auth';
 import type { CountyRule, FormSubmission, Photo, Report } from '@/types/database';
+import {
+  CASE_COUNTY_RULE_SELECT,
+  CASE_REPORT_SELECT,
+  buildCaseView,
+  filingProofFromFormSubmission,
+  toCaseCountyRuleInput,
+  toCaseFormSubmissionInput,
+  toCaseReportInput,
+} from '@/lib/cases';
 import { isReportOwner } from './ownership';
 import {
   FILING_RECEIPT_CAPTION,
   parseFilingProofNotes,
   type DurableFilingProof,
-  type FilingProofRecord,
 } from './filing-proof';
 import { resolveNextAction, type CaseNextAction } from './next-action';
 
 export const CASE_LIST_COLUMNS =
-  'id, user_id, client_email, status, service_type, property_type, property_address, city, state, county, county_fips, ' +
-  'pipeline_error_log, photos_skipped, created_at, delivered_at, filing_status, filed_at, filing_method, ' +
-  'appeal_outcome, outcome_reported_at, actual_savings_cents';
+  `${CASE_REPORT_SELECT}, user_id, client_email, property_type, city, state, county, county_fips`;
 
 export interface CaseDeadline {
   date: string | null;
@@ -58,33 +64,26 @@ export interface CaseDetail extends CaseSummary {
   };
 }
 
-type CaseListRow = Pick<
-  Report,
-  | 'id'
-  | 'user_id'
-  | 'client_email'
-  | 'status'
-  | 'service_type'
-  | 'property_type'
-  | 'property_address'
-  | 'city'
-  | 'state'
-  | 'county'
-  | 'county_fips'
-  | 'pipeline_error_log'
-  | 'photos_skipped'
-  | 'created_at'
-  | 'delivered_at'
-  | 'filing_status'
-  | 'filed_at'
-  | 'filing_method'
-  | 'appeal_outcome'
-  | 'outcome_reported_at'
-  | 'actual_savings_cents'
+type CaseListRow = Report & {
+  city: string | null;
+  state: string | null;
+  county: string | null;
+  county_fips: string | null;
+};
+
+type SubmissionRow = Pick<
+  FormSubmission,
+  'report_id' | 'confirmation_number' | 'submitted_at' | 'submission_status' | 'notes' | 'prefill_data'
 >;
 
+type CountyRuleRow = Partial<CountyRule> & {
+  county_fips?: string | null;
+  county_name?: string | null;
+  state_abbreviation?: string | null;
+};
+
 function proofFromSubmission(
-  submission: Pick<FormSubmission, 'confirmation_number' | 'notes'> | null,
+  submission: SubmissionRow | null,
   photos: Array<Pick<Photo, 'caption' | 'storage_path'>>
 ): DurableFilingProof {
   const fromNotes = parseFilingProofNotes(submission?.notes);
@@ -95,25 +94,17 @@ function proofFromSubmission(
   };
 }
 
-function filingProofRecord(
-  report: Pick<Report, 'filing_status' | 'filed_at' | 'filing_method'>,
-  proof: DurableFilingProof
-): FilingProofRecord {
-  return {
-    filingStatus: report.filing_status,
-    filedAt: report.filed_at,
-    filingMethod: report.filing_method,
-    confirmationNumber: proof.confirmationNumber,
-    receiptStoragePath: proof.receiptStoragePath,
-  };
+function countyKey(county: string | null | undefined, state: string | null | undefined): string | null {
+  if (!county || !state) return null;
+  return `${county.trim().toLowerCase()}|${state.trim().toLowerCase()}`;
 }
 
 async function loadProofMaps(reportIds: string[]): Promise<{
-  submissions: Map<string, Pick<FormSubmission, 'report_id' | 'confirmation_number' | 'notes'>>;
+  submissions: Map<string, SubmissionRow>;
   photos: Map<string, Array<Pick<Photo, 'report_id' | 'caption' | 'storage_path'>>>;
   photoCounts: Map<string, number>;
 }> {
-  const submissions = new Map<string, Pick<FormSubmission, 'report_id' | 'confirmation_number' | 'notes'>>();
+  const submissions = new Map<string, SubmissionRow>();
   const photos = new Map<string, Array<Pick<Photo, 'report_id' | 'caption' | 'storage_path'>>>();
   const photoCounts = new Map<string, number>();
 
@@ -125,14 +116,12 @@ async function loadProofMaps(reportIds: string[]): Promise<{
   const [{ data: submissionRows }, { data: photoRows }] = await Promise.all([
     admin
       .from('form_submissions')
-      .select('report_id, confirmation_number, notes')
+      .select('report_id, confirmation_number, submitted_at, submission_status, notes, prefill_data')
       .in('report_id', reportIds),
     admin.from('photos').select('report_id, caption, storage_path').in('report_id', reportIds),
   ]);
 
-  for (const row of (submissionRows ?? []) as Array<
-    Pick<FormSubmission, 'report_id' | 'confirmation_number' | 'notes'>
-  >) {
+  for (const row of (submissionRows ?? []) as SubmissionRow[]) {
     submissions.set(row.report_id, row);
   }
 
@@ -146,46 +135,133 @@ async function loadProofMaps(reportIds: string[]): Promise<{
   return { submissions, photos, photoCounts };
 }
 
-async function toSummary(
-  report: CaseListRow,
-  proof: DurableFilingProof,
-  photoCount: number
-): Promise<CaseSummary> {
-  const filingProof = filingProofRecord(report, proof);
-  const nextAction = resolveNextAction({
-    status: report.status,
-    serviceType: report.service_type,
-    filingStatus: report.filing_status,
-    filedAt: report.filed_at,
-    filingMethod: report.filing_method,
-    appealOutcome: report.appeal_outcome,
-    photosSkipped: report.photos_skipped,
-    photoCount,
-    pipelineErrorLog: report.pipeline_error_log,
-    filingProof,
+async function loadCountyRules(reports: CaseListRow[]): Promise<{
+  byFips: Map<string, CountyRuleRow>;
+  byCountyState: Map<string, CountyRuleRow>;
+}> {
+  const byFips = new Map<string, CountyRuleRow>();
+  const byCountyState = new Map<string, CountyRuleRow>();
+  const countyFips = [...new Set(reports.map((report) => report.county_fips).filter(Boolean))] as string[];
+  const admin = createAdminClient();
+
+  if (countyFips.length > 0) {
+    const { data } = await admin
+      .from('county_rules')
+      .select(`${CASE_COUNTY_RULE_SELECT}, county_fips, county_name, state_abbreviation`)
+      .in('county_fips', countyFips);
+
+    for (const row of (data ?? []) as CountyRuleRow[]) {
+      if (row.county_fips && !byFips.has(row.county_fips)) byFips.set(row.county_fips, row);
+      const key = countyKey(row.county_name, row.state_abbreviation);
+      if (key && !byCountyState.has(key)) byCountyState.set(key, row);
+    }
+  }
+
+  const missing = reports.filter((report) => {
+    if (report.county_fips && byFips.has(report.county_fips)) return false;
+    return Boolean(countyKey(report.county, report.state));
   });
 
+  for (const report of missing) {
+    const key = countyKey(report.county, report.state);
+    if (!key || byCountyState.has(key) || !report.county || !report.state) continue;
+
+    const { data } = await admin
+      .from('county_rules')
+      .select(`${CASE_COUNTY_RULE_SELECT}, county_fips, county_name, state_abbreviation`)
+      .eq('county_name', report.county)
+      .eq('state_abbreviation', report.state)
+      .maybeSingle();
+
+    const row = (data ?? null) as CountyRuleRow | null;
+    if (!row) continue;
+    byCountyState.set(key, row);
+    if (row.county_fips && !byFips.has(row.county_fips)) byFips.set(row.county_fips, row);
+  }
+
+  return { byFips, byCountyState };
+}
+
+function countyRuleForReport(
+  report: CaseListRow,
+  maps: { byFips: Map<string, CountyRuleRow>; byCountyState: Map<string, CountyRuleRow> }
+): CountyRuleRow | null {
+  if (report.county_fips && maps.byFips.has(report.county_fips)) {
+    return maps.byFips.get(report.county_fips) ?? null;
+  }
+  const key = countyKey(report.county, report.state);
+  return key ? maps.byCountyState.get(key) ?? null : null;
+}
+
+function toApiDeadline(viewDeadline: ReturnType<typeof buildCaseView>['deadline'], countyRule: CountyRuleRow | null): CaseDeadline {
+  if (viewDeadline && !viewDeadline.requiresVerification && viewDeadline.date) {
+    return {
+      date: viewDeadline.date,
+      rule: countyRule?.appeal_deadline_rule ?? viewDeadline.displayText,
+      confidence: 'county_rule',
+    };
+  }
+
   return {
-    id: report.id,
-    property_address: report.property_address,
-    city: report.city,
-    state: report.state,
-    county: report.county,
-    service_type: report.service_type,
-    property_type: report.property_type,
-    status: report.status,
-    filing_status: report.filing_status,
-    filed_at: report.filed_at,
-    filing_method: report.filing_method,
-    appeal_outcome: report.appeal_outcome,
-    delivered_at: report.delivered_at,
-    created_at: report.created_at,
-    filed_with_proof: Boolean(
-      filingProof.filedAt &&
-        filingProof.filingMethod &&
-        (filingProof.confirmationNumber || filingProof.receiptStoragePath)
-    ),
-    next_action: nextAction,
+    date: viewDeadline?.requiresVerification ? null : viewDeadline?.date ?? null,
+    rule: countyRule?.appeal_deadline_rule ?? null,
+    confidence: 'unverified',
+  };
+}
+
+function mergedFilingProof(
+  submission: SubmissionRow | null,
+  photos: Array<Pick<Photo, 'caption' | 'storage_path'>>
+) {
+  const durableProof = proofFromSubmission(submission, photos);
+  const filingProof = filingProofFromFormSubmission(submission) ?? {
+    confirmationNumber: durableProof.confirmationNumber,
+    trackingNumber: null,
+    receiptRecorded: Boolean(durableProof.receiptStoragePath),
+  };
+  if (durableProof.receiptStoragePath) {
+    filingProof.receiptRecorded = true;
+  }
+  if (!filingProof.confirmationNumber && durableProof.confirmationNumber) {
+    filingProof.confirmationNumber = durableProof.confirmationNumber;
+  }
+  return filingProof;
+}
+
+function toSummary(
+  report: CaseListRow,
+  submission: SubmissionRow | null,
+  photos: Array<Pick<Photo, 'caption' | 'storage_path'>>,
+  countyRule: CountyRuleRow | null
+): { summary: CaseSummary; view: ReturnType<typeof buildCaseView> } {
+  const caseInput = {
+    report: toCaseReportInput(report),
+    countyRule: toCaseCountyRuleInput(countyRule),
+    filingProof: mergedFilingProof(submission, photos),
+    formSubmission: toCaseFormSubmissionInput(submission),
+  };
+  const view = buildCaseView(caseInput);
+
+  return {
+    view,
+    summary: {
+      id: report.id,
+      property_address: report.property_address,
+      city: report.city,
+      state: report.state,
+      county: report.county,
+      service_type: report.service_type,
+      property_type: report.property_type,
+      status: report.status,
+      filing_status: report.filing_status,
+      filed_at: report.filed_at,
+      filing_method: report.filing_method,
+      appeal_outcome: report.appeal_outcome,
+      delivered_at: report.delivered_at,
+      created_at: report.created_at,
+      filed_with_proof: view.filing.provenFiled,
+      next_action: resolveNextAction(caseInput),
+    },
   };
 }
 
@@ -203,16 +279,18 @@ export async function listOwnedCases(auth: AppAuthSuccess): Promise<CaseSummary[
   const rows = ((data ?? []) as unknown as CaseListRow[]).filter((report) =>
     isReportOwner(report, auth.user)
   );
-  const maps = await loadProofMaps(rows.map((row) => row.id));
+  const [maps, countyMaps] = await Promise.all([
+    loadProofMaps(rows.map((row) => row.id)),
+    loadCountyRules(rows),
+  ]);
 
-  return Promise.all(
-    rows.map((row) =>
-      toSummary(
-        row,
-        proofFromSubmission(maps.submissions.get(row.id) ?? null, maps.photos.get(row.id) ?? []),
-        maps.photoCounts.get(row.id) ?? 0
-      )
-    )
+  return rows.map((row) =>
+    toSummary(
+      row,
+      maps.submissions.get(row.id) ?? null,
+      maps.photos.get(row.id) ?? [],
+      countyRuleForReport(row, countyMaps)
+    ).summary
   );
 }
 
@@ -240,44 +318,6 @@ export async function loadOwnedReport(
   return { report };
 }
 
-async function loadCountyDeadline(report: Report): Promise<CaseDeadline> {
-  const admin = createAdminClient();
-  let countyRule: Pick<CountyRule, 'next_appeal_deadline' | 'appeal_deadline_rule'> | null = null;
-
-  if (report.county_fips) {
-    const { data } = await admin
-      .from('county_rules')
-      .select('next_appeal_deadline, appeal_deadline_rule')
-      .eq('county_fips', report.county_fips)
-      .maybeSingle();
-    countyRule = data as Pick<CountyRule, 'next_appeal_deadline' | 'appeal_deadline_rule'> | null;
-  }
-
-  if (!countyRule && report.county && report.state) {
-    const { data } = await admin
-      .from('county_rules')
-      .select('next_appeal_deadline, appeal_deadline_rule')
-      .eq('county_name', report.county)
-      .eq('state_abbreviation', report.state)
-      .maybeSingle();
-    countyRule = data as Pick<CountyRule, 'next_appeal_deadline' | 'appeal_deadline_rule'> | null;
-  }
-
-  if (countyRule?.next_appeal_deadline) {
-    return {
-      date: countyRule.next_appeal_deadline,
-      rule: countyRule.appeal_deadline_rule,
-      confidence: 'county_rule',
-    };
-  }
-
-  return {
-    date: null,
-    rule: countyRule?.appeal_deadline_rule ?? null,
-    confidence: 'unverified',
-  };
-}
-
 export async function loadOwnedCaseDetail(
   auth: AppAuthSuccess,
   reportId: string
@@ -291,12 +331,12 @@ export async function loadOwnedCaseDetail(
   }
 
   const maps = await loadProofMaps([reportId]);
-  const proof = proofFromSubmission(
-    maps.submissions.get(reportId) ?? null,
-    maps.photos.get(reportId) ?? report.photos
-  );
-  const summary = await toSummary(report, proof, report.photos.length);
-  const deadline = await loadCountyDeadline(report);
+  const photos = maps.photos.get(reportId) ?? report.photos;
+  const submission = maps.submissions.get(reportId) ?? null;
+  const countyMaps = await loadCountyRules([report as CaseListRow]);
+  const countyRule = countyRuleForReport(report as CaseListRow, countyMaps);
+  const proof = proofFromSubmission(submission, photos);
+  const { summary, view } = toSummary(report as CaseListRow, submission, photos, countyRule);
 
   return {
     report,
@@ -310,7 +350,7 @@ export async function loadOwnedCaseDetail(
       outcome_reported_at: report.outcome_reported_at,
       actual_savings_cents: report.actual_savings_cents,
       filing_proof: proof,
-      deadline,
+      deadline: toApiDeadline(view.deadline, countyRule),
       workfile: {
         delivered: report.status === 'delivered',
         pdf_available: Boolean(report.report_pdf_storage_path),

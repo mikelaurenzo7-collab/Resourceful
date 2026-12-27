@@ -80,6 +80,30 @@ function nonemptyString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
 }
 
+const FILING_PROOF_NOTES_PREFIX = 'filing_proof:';
+
+function proofFromAppNotes(notes: string | null | undefined): {
+  confirmationNumber: string | null;
+  receiptRecorded: boolean;
+} {
+  if (!notes || !notes.startsWith(FILING_PROOF_NOTES_PREFIX)) {
+    return { confirmationNumber: null, receiptRecorded: false };
+  }
+
+  try {
+    const parsed = JSON.parse(notes.slice(FILING_PROOF_NOTES_PREFIX.length)) as {
+      confirmation_number?: unknown;
+      receipt_storage_path?: unknown;
+    };
+    return {
+      confirmationNumber: nonemptyString(parsed.confirmation_number),
+      receiptRecorded: Boolean(nonemptyString(parsed.receipt_storage_path)),
+    };
+  } catch {
+    return { confirmationNumber: null, receiptRecorded: false };
+  }
+}
+
 /**
  * Read durable filing proof stored on a form_submissions row.
  * Confirmation lives on the row; tracking and receipt flags live in prefill_data
@@ -101,11 +125,14 @@ export function filingProofFromFormSubmission(
     typeof submission.notes === 'string' && submission.notes.startsWith('tracking:')
       ? nonemptyString(submission.notes.slice('tracking:'.length))
       : null;
+  const appNotes = proofFromAppNotes(submission.notes);
   const receiptRecorded =
-    prefill?.receipt_recorded === true || submission.submission_status === 'confirmed';
+    prefill?.receipt_recorded === true ||
+    submission.submission_status === 'confirmed' ||
+    appNotes.receiptRecorded;
 
   return {
-    confirmationNumber: submission.confirmation_number,
+    confirmationNumber: nonemptyString(submission.confirmation_number) ?? appNotes.confirmationNumber,
     trackingNumber: trackingFromPrefill ?? trackingFromNotes,
     receiptRecorded,
   };
