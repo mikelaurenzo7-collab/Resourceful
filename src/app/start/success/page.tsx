@@ -121,7 +121,7 @@ function SuccessContent() {
         </h1>
 
         <p className="text-cream/60 text-lg mb-2 font-medium">
-          Your report is being built right now.
+          Your case workfile is being prepared right now.
         </p>
         <p className="text-cream/40 text-sm mb-8 max-w-md mx-auto leading-relaxed">
           {serviceType === 'pre_purchase'
@@ -129,7 +129,7 @@ function SuccessContent() {
             : serviceType === 'pre_listing'
               ? 'We\'re building a data-driven market analysis to strengthen your listing price and give buyers confidence.'
               : 'We\'re pulling comparable sales, analyzing your photos, and building your full evidence package for the appeal.'}
-          {' '}Every report is reviewed for accuracy before it reaches you.
+          {' '}Every paid case is reviewed before the workfile reaches you.
         </p>
 
         {/* What happens next */}
@@ -149,13 +149,13 @@ function SuccessContent() {
               {
                 step: '2',
                 title: 'Quality Review',
-                desc: 'Every report is reviewed by our team for accuracy and completeness before it reaches you. We stand behind our numbers.',
+                desc: 'Every paid case is reviewed for accuracy and completeness before the workfile reaches you.',
                 active: false,
               },
               {
                 step: '3',
                 title: 'Delivered to Your Dashboard',
-                desc: 'Your complete report — comparable sales, filing instructions, and step-by-step hearing guidance — accessible anytime from your dashboard.',
+                desc: 'Your case workfile — comparable sales, filing instructions, and hearing guidance — stays available from your dashboard. A packet marked ready is not filed.',
                 active: false,
               },
             ].map((item, i) => (
@@ -186,7 +186,7 @@ function SuccessContent() {
         {reportId && (
           <>
             <p className="text-xs text-cream/25 mb-6">
-              Report ID: {reportId}
+              Case ID: {reportId}
             </p>
 
             <div className="space-y-3">
@@ -194,10 +194,10 @@ function SuccessContent() {
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Check Report Status
+                Check Case Status
               </Button>
               <p className="text-xs text-cream/20">
-                Your report will be available on your dashboard — no need to wait here
+                Your case will be available on your dashboard — no need to wait here
               </p>
             </div>
 
@@ -207,7 +207,7 @@ function SuccessContent() {
                 <svg className="w-4 h-4 text-cream/30" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                <span className="text-xs text-cream/40">Email me when my report is ready</span>
+                <span className="text-xs text-cream/40">Email me when my case workfile is ready</span>
               </div>
               <button
                 onClick={async () => {
@@ -252,7 +252,7 @@ function SuccessContent() {
               {!showAccountForm ? (
                 <div>
                   <p className="text-sm text-cream/60 mb-4">
-                    Create an account to track your report, download your PDF, and manage future reports — all in one place.
+                    Create an account to track your case, download the workfile, and manage future cases — all in one place.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <button
@@ -275,7 +275,7 @@ function SuccessContent() {
               ) : (
                 <div className="space-y-4">
                   <p className="text-sm text-cream/50">
-                    Set a password to access your dashboard. Your report will be linked automatically.
+                    Set a password to access your dashboard. Your case will be linked automatically.
                   </p>
 
                   {accountError && (
@@ -358,7 +358,7 @@ function SuccessContent() {
             <p className="text-sm font-medium text-emerald-300 mb-1">Account Created</p>
             <p className="text-xs text-cream/40 mb-4">
               {isLoggedIn
-                ? 'Your report has been linked to your account.'
+                ? 'Your case has been linked to your account.'
                 : 'Check your email for a confirmation link, then sign in to access your dashboard.'}
             </p>
             <a

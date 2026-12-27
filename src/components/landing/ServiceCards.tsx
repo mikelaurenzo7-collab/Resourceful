@@ -13,17 +13,17 @@ interface ServiceDef {
 
 const services: ServiceDef[] = [
   {
-    title: 'Property Tax Appeal',
+    title: 'Property Tax Appeal Case',
     service: 'tax_appeal',
     description:
-      'Understand whether the assessment appears supportable, what evidence strengthens the case, and what the jurisdiction requires next.',
+      'Open a case that checks the assessment, builds the evidence, identifies the correct filing path, and keeps the next action visible through the decision.',
     features: [
-      'Assessment and property-record review',
+      'Assessment, deadline, and property-record review',
       'Relevant comparable-sales analysis',
       'Condition evidence and source notes',
-      'Filing-readiness checklist',
+      'Filing-readiness checklist and next action',
     ],
-    cta: 'Review my assessment',
+    cta: 'Open an appeal case',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 6l3 1m0 0-3 9a5 5 0 0 0 6 0L6 7l6-2m6 2 3-1m-3 1-3 9a5 5 0 0 0 6 0l-3-9-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
@@ -80,7 +80,7 @@ export default function ServiceCards() {
           Start with the property question you need answered
         </h2>
         <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
-          Resourceful turns scattered records and property evidence into a reviewable analysis and a clear next step. Tax appeals are the core service; purchase and listing reviews use the same evidence discipline.
+          Tax-appeal cases are the core service. Purchase and listing reviews use the same evidence discipline, then leave the owner with a clear next step.
         </p>
       </div>
 

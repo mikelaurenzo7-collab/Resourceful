@@ -41,7 +41,7 @@ export async function generateMetadata({
   const filingMethod = getFilingMethodText(county);
 
   const title = `Property Tax Appeal in ${county.county_name}, ${stateName} | Resourceful`;
-  const description = `Professional property tax appeal reports for ${county.county_name}. ${county.assessment_methodology}. File your appeal ${filingMethod}. ${county.appeal_board_name}.`;
+  const description = `Property tax appeal cases for ${county.county_name}. ${county.assessment_methodology}. File your appeal ${filingMethod}. ${county.appeal_board_name}.`;
 
   return buildMetadata({
     title,
@@ -121,10 +121,10 @@ export default async function CountyAppealPage({
             Property Tax Appeal in {displayName}, {stateName}
           </h1>
           <p className="mt-6 text-lg text-cream/50 max-w-2xl mx-auto leading-relaxed">
-            Professional property tax appeal reports for {displayName} homeowners.
+            Open a {displayName} assessment case: check the record, build the evidence, and follow the local filing path.
             {avgSavingsCents && avgSavingsCents > 0
-              ? ` Our ${displayName} customers have saved an average of $${Math.round(avgSavingsCents / 100).toLocaleString()} per year on successful appeals.`
-              : ' Our analysis has helped property owners save substantially on their tax assessments.'}
+              ? ` Reported ${displayName} outcomes include an average of $${Math.round(avgSavingsCents / 100).toLocaleString()} per year on successful appeals.`
+              : ' Screening does not guarantee a reduced assessment or tax savings.'}
           </p>
           <Link
             href="/start"
@@ -203,7 +203,7 @@ export default async function CountyAppealPage({
             How It Works
           </span>
           <h2 className="font-display text-3xl md:text-4xl text-cream mt-3">
-            Three Steps to Lower Taxes
+            From notice to a recorded decision
           </h2>
         </div>
 
@@ -256,10 +256,10 @@ export default async function CountyAppealPage({
               </div>
               <span className="font-display text-4xl text-gold/20">03</span>
             </div>
-            <h3 className="font-display text-xl text-cream mb-3">Receive Your Report</h3>
+            <h3 className="font-display text-xl text-cream mb-3">Review the case workfile</h3>
             <p className="text-sm text-cream/50 leading-relaxed">
-              Get a professional appeal report with comparable sales, evidence, and
-              step-by-step {displayName} filing instructions.
+              Get a reviewed workfile with comparable sales, evidence, and
+              step-by-step {displayName} filing instructions. A packet marked ready is not filed.
             </p>
           </div>
         </div>
@@ -492,7 +492,7 @@ export default async function CountyAppealPage({
               A successful appeal in {displayName} results in a reduced assessed value, which directly lowers your annual property tax bill. The reduction typically takes effect for the current tax year and can save homeowners hundreds to thousands of dollars annually.
               {avgSavingsCents && avgSavingsCents > 0
                 ? ` Our customers in ${displayName} who won their appeals saved an average of $${Math.round(avgSavingsCents / 100).toLocaleString()} per year.`
-                : ''} There is no penalty for filing — your assessment cannot be increased as a result of an appeal.
+                : ''} Confirm the local review rules before filing, including whether the assessment can change in either direction.
             </p>
           </div>
         </div>
@@ -508,7 +508,7 @@ export default async function CountyAppealPage({
             Ready to Appeal in {displayName}?
           </h2>
           <p className="mt-4 text-cream/50 max-w-lg mx-auto">
-            Enter your address and let us run the numbers. Upload your tax bill to save {Math.round(TAX_BILL_DISCOUNT * 100)}% on your report.
+            Enter your address and let us run the numbers. Upload your tax bill to save {Math.round(TAX_BILL_DISCOUNT * 100)}% on the case.
           </p>
           <Link
             href="/start"

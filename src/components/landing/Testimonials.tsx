@@ -20,7 +20,7 @@ const proofPoints = [
   {
     title: 'Outcome accountability',
     description:
-      'Each completed case is designed to capture filing proof, hearing status, the final decision, granted value, savings, and the reason for the result instead of stopping at report delivery.',
+      'Each completed case is designed to capture filing proof, hearing status, the final decision, granted value, savings, and the reason for the result instead of stopping at workfile delivery.',
     detail: 'The workflow ends with a recorded outcome',
   },
 ];

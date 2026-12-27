@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'REsourceful',
-    short_name: 'REsourceful',
-    description: 'Expert-grade property tax appeal reports nationwide.',
+    name: 'Resourceful',
+    short_name: 'Resourceful',
+    description: 'Property assessment case file: evidence, filing, hearing, and decision.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0f1419',

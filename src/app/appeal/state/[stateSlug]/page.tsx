@@ -32,7 +32,7 @@ export async function generateMetadata({
   if (counties.length === 0) return { title: 'State Not Found | Resourceful' };
 
   const title = `Property Tax Appeals in ${stateName} — All ${counties.length} Counties | Resourceful`;
-  const description = `Professional property tax appeal reports for every county in ${stateName}. Find your county's assessment ratio, appeal deadline, filing instructions, and start your appeal today.`;
+  const description = `Property tax appeal cases in ${stateName}. Find your county's assessment ratio, appeal deadline, filing instructions, and start a verified case today.`;
 
   return buildMetadata({
     title,
@@ -96,8 +96,8 @@ export default async function StateIndexPage({
             Property Tax Appeals in {stateName}
           </h1>
           <p className="mt-6 text-lg text-cream/50 max-w-2xl mx-auto leading-relaxed">
-            Professional property tax appeal reports for all {counties.length} counties in {stateName}.
-            Select your county below to see filing deadlines, assessment ratios, and start your appeal.
+            Assessment case guidance for {counties.length} listed {stateName} counties.
+            Select your county below to see filing deadlines, assessment ratios, and start a case. Coverage is limited to jurisdictions Resourceful has listed.
           </p>
           <Link
             href="/start"
@@ -214,21 +214,21 @@ export default async function StateIndexPage({
           <div>
             <h3 className="font-display text-xl text-cream mb-3">The Appeal Process</h3>
             <p className="text-sm text-cream/50 leading-relaxed">
-              If you believe your property is over-assessed, {stateName} law provides a formal appeal process. Each county has a board of review or equalization that hears property tax appeals. The filing deadlines, required forms, and hearing formats vary by county — select your county above for specific instructions. In most {stateName} counties, there is no penalty for filing an appeal, and your assessment cannot be increased as a result.
+              If you believe your property is over-assessed, {stateName} law provides a formal appeal process. Each county has a board of review or equalization that hears property tax appeals. The filing deadlines, required forms, and hearing formats vary by county — select your county above for specific instructions. Confirm whether filing can change the assessment, including an increase, before you submit.
             </p>
           </div>
 
           <div>
             <h3 className="font-display text-xl text-cream mb-3">Evidence That Wins Appeals</h3>
             <p className="text-sm text-cream/50 leading-relaxed">
-              The strongest evidence in {stateName} property tax appeals includes recent comparable sales that show your property is worth less than the assessed value, an assessment ratio analysis demonstrating over-assessment relative to the {(defaultRatio * 100).toFixed(0)}% target, and photographs documenting condition issues like deferred maintenance, structural problems, or functional obsolescence that reduce market value. Our reports include all of this evidence in a professional format accepted by {stateName} appeal boards.
+              The strongest evidence in {stateName} property tax appeals includes recent comparable sales that show your property is worth less than the assessed value, an assessment ratio analysis demonstrating over-assessment relative to the {(defaultRatio * 100).toFixed(0)}% target, and photographs documenting condition issues like deferred maintenance, structural problems, or functional obsolescence that reduce market value. The case workfile organizes this evidence for review; local boards decide what they accept.
             </p>
           </div>
 
           <div>
             <h3 className="font-display text-xl text-cream mb-3">How Resourceful Helps</h3>
             <p className="text-sm text-cream/50 leading-relaxed">
-              Resourceful generates professional property tax appeal reports for every county in {stateName}. Our system pulls county-specific assessment data, analyzes comparable sales with line-item adjustments, conducts an assessment ratio equity analysis, and packages everything into a report format accepted by {stateName}&apos;s appeal boards. Each report includes county-specific filing instructions for your particular jurisdiction.
+              Resourceful opens assessment cases for listed {stateName} counties. The case pulls available assessment data, analyzes comparable sales with line-item adjustments, conducts an assessment-ratio review, and packages the workfile with county-specific filing instructions. Unknown rules fail closed instead of being guessed.
             </p>
           </div>
         </div>

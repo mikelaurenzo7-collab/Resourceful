@@ -7,7 +7,7 @@ These standards govern every human and automated change to Resourceful.
 - **Action-first delivery:** The product must move a property owner from assessment notice to evidence, filing, hearing, and outcome—not stop at a PDF.
 - **Jurisdiction-driven behavior:** County and state requirements belong in versioned jurisdiction data and filing adapters, never scattered through UI copy or route handlers.
 - **Fail closed:** Unknown deadlines, authority, forms, filing rules, or data rights must create a verification task rather than a confident guess.
-- **Dashboard-first delivery:** Reports, filing packets, confirmations, hearing dates, and outcomes live in the customer dashboard. Shared artifacts use signed, temporary access.
+- **Dashboard-first delivery:** Case status, workfiles, filing packets, confirmations, hearing dates, and outcomes live in the customer dashboard. Shared artifacts use signed, temporary access.
 - **Dedicated infrastructure:** Resourceful must use its own Supabase and Vercel projects. Never point Resourceful migrations, service-role credentials, or deployment variables at Wireline.
 - **Strict environment validation:** Critical configuration is validated through `src/instrumentation.ts` and `src/lib/utils/validate-env.ts`.
 - **Structured logging and privacy:** Use `src/lib/logger.ts`; mask PII before external logging; do not log full documents, report contents, credentials, or authorization forms.
@@ -35,7 +35,7 @@ These standards govern every human and automated change to Resourceful.
 
 - Run `pnpm check` before deployment or merge.
 - Maintain tests around pricing, payment/webhook idempotency, access controls, valuation math, filing-state transitions, jurisdiction routing, document extraction, and AI output validation.
-- Browser-level tests must cover intake, payment, report review, pro se packet completion, proof-of-filing upload, and admin approval.
+- Browser-level tests must cover intake, payment, case and workfile review, pro se packet completion, proof-of-filing upload, and admin approval.
 - `/api/health` is the authenticated source of truth for production dependencies.
 - Sentry must mask PII and production source maps must be verifiable.
 

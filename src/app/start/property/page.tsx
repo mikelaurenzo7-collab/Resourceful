@@ -301,7 +301,7 @@ export default function PropertyPage() {
                     Have your tax bill handy?
                   </h3>
                   <p className="text-sm text-cream/50">
-                    Enter a few details from your tax bill and get <span className="text-gold font-semibold">{discountPct}% off</span> your report.
+                    Enter a few details from your tax bill and get <span className="text-gold font-semibold">{discountPct}% off</span> your case.
                     It speeds up our analysis and gives us a head start on your case.
                   </p>
                 </div>
