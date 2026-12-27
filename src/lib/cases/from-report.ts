@@ -14,7 +14,7 @@ export const CASE_REPORT_SELECT =
 
 export const CASE_COUNTY_RULE_SELECT =
   'next_appeal_deadline, appeal_deadline_rule, appeal_window_end_month, appeal_window_end_day, ' +
-  'current_tax_year, hearing_typically_required, appeal_board_name, appeal_form_name, authorized_rep_allowed';
+  'county_fips, current_tax_year, hearing_typically_required, appeal_board_name, appeal_form_name, authorized_rep_allowed';
 
 export function toCaseReportInput(
   report: Pick<Report, keyof CaseReportInput>
@@ -53,6 +53,7 @@ export function toCaseCountyRuleInput(
     appeal_window_end_month: rule.appeal_window_end_month ?? null,
     appeal_window_end_day: rule.appeal_window_end_day ?? null,
     current_tax_year: rule.current_tax_year ?? null,
+    county_fips: rule.county_fips ?? '',
     hearing_typically_required: rule.hearing_typically_required ?? true,
     appeal_board_name: rule.appeal_board_name ?? '',
     appeal_form_name: rule.appeal_form_name ?? null,

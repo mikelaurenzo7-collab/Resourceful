@@ -4,10 +4,10 @@ import type { CountyRule } from '@/types/database';
 
 function verifiedRule(overrides: Partial<CountyRule> = {}): CountyRule {
   return {
-    county_fips: '17031',
-    county_name: 'Cook',
-    state_name: 'Illinois',
-    state_abbreviation: 'IL',
+    county_fips: '48201',
+    county_name: 'Harris',
+    state_name: 'Texas',
+    state_abbreviation: 'TX',
     is_active: true,
     last_verified_date: '2026-07-01',
     appeal_board_name: 'Cook County Board of Review',
@@ -33,8 +33,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
   it('allows a current, active, complete, matching jurisdiction rule', () => {
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule(),
         now: NOW,
       })
@@ -49,8 +49,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
   it('accepts a future verified explicit deadline in place of a general rule', () => {
     const result = evaluateTaxAppealJurisdiction({
-      countyFips: '17031',
-      state: 'IL',
+      countyFips: '48201',
+      state: 'TX',
       rule: verifiedRule({
         next_appeal_deadline: '2026-09-15',
         appeal_deadline_rule: '',
@@ -64,8 +64,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
   it('falls back to the verified deadline rule when an explicit date has passed', () => {
     const result = evaluateTaxAppealJurisdiction({
-      countyFips: '17031',
-      state: 'IL',
+      countyFips: '48201',
+      state: 'TX',
       rule: verifiedRule({
         next_appeal_deadline: '2026-05-15',
         appeal_deadline_rule: 'May 15 or 30 days after notice, whichever is later.',
@@ -91,8 +91,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule({ is_active: false }),
         now: NOW,
       })
@@ -111,7 +111,7 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
+        countyFips: '48201',
         state: 'WI',
         rule: verifiedRule(),
         now: NOW,
@@ -122,8 +122,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
   it('blocks missing, future, and stale verification dates', () => {
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule({ last_verified_date: null }),
         now: NOW,
       })
@@ -131,8 +131,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule({ last_verified_date: '2026-08-01' }),
         now: NOW,
       })
@@ -140,8 +140,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
 
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule({ last_verified_date: '2025-12-01' }),
         now: NOW,
       })
@@ -166,8 +166,8 @@ describe('evaluateTaxAppealJurisdiction', () => {
     ]) {
       expect(
         evaluateTaxAppealJurisdiction({
-          countyFips: '17031',
-          state: 'IL',
+          countyFips: '48201',
+          state: 'TX',
           rule,
           now: NOW,
         })
@@ -178,11 +178,52 @@ describe('evaluateTaxAppealJurisdiction', () => {
   it('accepts verified evidence requirements when required_documents is not populated', () => {
     expect(
       evaluateTaxAppealJurisdiction({
-        countyFips: '17031',
-        state: 'IL',
+        countyFips: '48201',
+        state: 'TX',
         rule: verifiedRule({ required_documents: [], evidence_requirements: ['Sales evidence'] }),
         now: NOW,
       }).allowed
     ).toBe(true);
+  });
+
+  it('keeps Cook County checkout closed even when a complete single-county row is present', () => {
+    const result = evaluateTaxAppealJurisdiction({
+      countyFips: '17031',
+      state: 'IL',
+      rule: verifiedRule({
+        county_fips: '17031',
+        county_name: 'Cook',
+        state_name: 'Illinois',
+        state_abbreviation: 'IL',
+        last_verified_date: '2026-12-27',
+        appeal_board_name: 'Cook County Board of Review',
+      }),
+      now: new Date('2026-12-27T12:00:00Z'),
+    });
+
+    expect(result).toMatchObject({
+      allowed: false,
+      code: 'JURISDICTION_UNVERIFIED',
+    });
+    if (!result.allowed) {
+      expect(result.message).toMatch(/Assessor SmartFile and Board of Review/i);
+      expect(result.message).toMatch(/named reviewer has not signed/i);
+    }
+  });
+
+  it('rejects a stale Cook County row instead of opening checkout from it', () => {
+    const result = evaluateTaxAppealJurisdiction({
+      countyFips: '17031',
+      state: 'IL',
+      rule: verifiedRule({
+        county_fips: '17031',
+        county_name: 'Cook',
+        state_abbreviation: 'IL',
+        last_verified_date: '2026-03-27',
+      }),
+      now: new Date('2026-12-27T12:00:00Z'),
+    });
+
+    expect(result.allowed).toBe(false);
   });
 });

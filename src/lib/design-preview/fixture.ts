@@ -56,6 +56,7 @@ export function buildDesignPreviewCase(): DesignPreviewCase {
       appeal_window_end_month: 5,
       appeal_window_end_day: 15,
       current_tax_year: 2026,
+      county_fips: '48453',
       hearing_typically_required: true,
       appeal_board_name: 'Travis County Appraisal Review Board',
       appeal_form_name: 'Notice of Protest',

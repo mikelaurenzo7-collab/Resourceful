@@ -29,6 +29,7 @@ export type DeadlineCountyRule = Pick<
   | 'appeal_window_end_month'
   | 'appeal_window_end_day'
   | 'current_tax_year'
+  | 'county_fips'
 >;
 
 export function calculateDeadline(countyRule: DeadlineCountyRule | null): DeadlineInfo {
@@ -39,6 +40,16 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
       source: 'unknown',
       urgencyLevel: 'unknown',
       displayText: 'Contact your county assessor for appeal deadline information.',
+    };
+  }
+
+  if (countyRule.county_fips === '17031') {
+    return {
+      deadline: null,
+      daysRemaining: null,
+      source: 'unknown',
+      urgencyLevel: 'unknown',
+      displayText: 'Cook County deadlines are township-specific and forum-specific. A closed or unpublished window does not support a filing-deadline promise.',
     };
   }
 

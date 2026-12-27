@@ -1,3 +1,7 @@
+import {
+  COOK_COUNTY_FIPS,
+  evaluateCookForumCheckout,
+} from '@/lib/jurisdiction/cook-county-forums';
 import { getCountyByFips } from '@/lib/repository/county-rules';
 import { geocodeAddress } from '@/lib/services/azure-maps';
 import type { CountyRule, ServiceType } from '@/types/database';
@@ -154,6 +158,16 @@ export function evaluateTaxAppealJurisdiction(
   const { countyFips, rule } = input;
   const state = normalizeState(input.state);
   const now = input.now ?? new Date();
+
+  if (countyFips === COOK_COUNTY_FIPS) {
+    const cookCheckout = evaluateCookForumCheckout(now);
+    return {
+      allowed: false,
+      code: cookCheckout.code,
+      message: cookCheckout.message,
+      retryable: cookCheckout.retryable,
+    };
+  }
 
   if (!rule) {
     return {

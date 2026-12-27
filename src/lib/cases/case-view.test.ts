@@ -40,6 +40,7 @@ function countyFixture(overrides: Partial<CaseCountyRuleInput> = {}): CaseCounty
     appeal_window_end_month: 3,
     appeal_window_end_day: 31,
     current_tax_year: 2027,
+    county_fips: '48453',
     hearing_typically_required: true,
     appeal_board_name: 'Board of Review',
     appeal_form_name: 'Appeal Form 12',

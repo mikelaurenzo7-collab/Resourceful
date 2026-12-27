@@ -853,6 +853,46 @@ export type Database = {
       income_analysis: { Row: IncomeAnalysis; Insert: IncomeAnalysisInsert; Update: IncomeAnalysisUpdate; Relationships: [] };
       report_narratives: { Row: ReportNarrative; Insert: ReportNarrativeInsert; Update: ReportNarrativeUpdate; Relationships: [] };
       county_rules: { Row: CountyRule; Insert: CountyRuleInsert; Update: CountyRuleUpdate; Relationships: [] };
+      jurisdiction_forum_rules: {
+        Row: {
+          forum_id: string;
+          county_fips: string;
+          tax_year: number;
+          filing_authority: string;
+          filing_channel: string;
+          form_name: string;
+          form_url: string;
+          phone: string | null;
+          evidence_requirements: string[];
+          authority_notes: string[];
+          source_urls: string[];
+          rules_effective_date: string;
+          verified_date: string;
+          named_reviewer: string | null;
+          time_zone_verified: boolean;
+          closing_hour: string | null;
+          checkout_allowed: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Record<string, unknown>;
+        Update: Record<string, unknown>;
+        Relationships: [];
+      };
+      jurisdiction_township_windows: {
+        Row: {
+          forum_id: string;
+          township: string;
+          status: string;
+          notice_date: string | null;
+          open_date: string | null;
+          close_date: string | null;
+          evidence_deadline: string | null;
+        };
+        Insert: Record<string, unknown>;
+        Update: Record<string, unknown>;
+        Relationships: [];
+      };
       admin_users: { Row: AdminUser; Insert: AdminUserInsert; Update: Partial<AdminUser>; Relationships: [] };
       approval_events: { Row: ApprovalEvent; Insert: ApprovalEventInsert; Update: Partial<ApprovalEvent>; Relationships: [] };
       attorneys: { Row: Attorney; Insert: AttorneyInsert; Update: Partial<Attorney>; Relationships: [] };

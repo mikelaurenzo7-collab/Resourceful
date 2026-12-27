@@ -153,6 +153,7 @@ export type CaseCountyRuleInput = Pick<
   | 'appeal_window_end_month'
   | 'appeal_window_end_day'
   | 'current_tax_year'
+  | 'county_fips'
   | 'hearing_typically_required'
   | 'appeal_board_name'
   | 'appeal_form_name'
