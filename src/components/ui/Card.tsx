@@ -10,8 +10,8 @@ interface CardProps {
 const paddingClasses = {
   none: '',
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-5',
+  lg: 'p-6',
 };
 
 export default function Card({
@@ -23,11 +23,8 @@ export default function Card({
   return (
     <div
       className={`
-        rounded-xl
-        bg-gradient-to-br from-navy-light/50 to-navy-deep/80
-        border border-gold/10
-        backdrop-blur-sm
-        ${hover ? 'transition-all duration-300 hover:border-gold/30 hover:shadow-gold-lg cursor-pointer' : ''}
+        rounded-file border border-gold/15 bg-navy-light/40
+        ${hover ? 'transition-colors hover:border-gold/35' : ''}
         ${paddingClasses[padding]}
         ${className}
       `}

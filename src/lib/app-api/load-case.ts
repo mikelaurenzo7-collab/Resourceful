@@ -217,10 +217,11 @@ function mergedFilingProof(
   const filingProof = filingProofFromFormSubmission(submission) ?? {
     confirmationNumber: durableProof.confirmationNumber,
     trackingNumber: null,
-    receiptRecorded: Boolean(durableProof.receiptStoragePath),
+    receiptRecorded: false,
+    uploadRecorded: Boolean(durableProof.receiptStoragePath),
   };
   if (durableProof.receiptStoragePath) {
-    filingProof.receiptRecorded = true;
+    filingProof.uploadRecorded = true;
   }
   if (!filingProof.confirmationNumber && durableProof.confirmationNumber) {
     filingProof.confirmationNumber = durableProof.confirmationNumber;

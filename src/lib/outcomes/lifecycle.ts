@@ -6,6 +6,7 @@ export const VALID_FILING_STATUSES = [
   'ready_to_file',
   'guided_ready',
   'filed',
+  'rejected',
   'hearing_scheduled',
   'decision_pending',
   'closed',
@@ -23,11 +24,17 @@ const FILED_OR_LATER = new Set<FilingStatus>([
   'closed',
 ]);
 
+const RETAINS_FILING_RECORD = new Set<FilingStatus>([
+  ...FILED_OR_LATER,
+  'rejected',
+]);
+
 const ALLOWED_FILING_TRANSITIONS: Record<FilingStatus, readonly FilingStatus[]> = {
   not_started: ['not_started', 'ready_to_file', 'guided_ready', 'filed'],
   ready_to_file: ['ready_to_file', 'guided_ready', 'filed'],
   guided_ready: ['guided_ready', 'ready_to_file', 'filed'],
-  filed: ['filed', 'hearing_scheduled', 'decision_pending', 'closed'],
+  filed: ['filed', 'rejected', 'hearing_scheduled', 'decision_pending', 'closed'],
+  rejected: ['rejected', 'ready_to_file', 'guided_ready', 'filed'],
   hearing_scheduled: ['hearing_scheduled', 'decision_pending', 'closed'],
   decision_pending: ['decision_pending', 'closed'],
   closed: ['closed'],
@@ -202,14 +209,14 @@ export function validateFilingUpdate(input: {
     };
   }
 
-  if (FILED_OR_LATER.has(targetStatus)) {
+  if (FILED_OR_LATER.has(targetStatus) || targetStatus === 'rejected') {
     if (!finalFiledAt || !isFilingMethod(finalFilingMethod)) {
       return {
         valid: false,
         error: 'A filing date and filing method are required once an appeal is marked filed.',
       };
     }
-  } else if (finalFiledAt || finalFilingMethod) {
+  } else if ((finalFiledAt || finalFilingMethod) && !RETAINS_FILING_RECORD.has(currentStatus)) {
     return {
       valid: false,
       error: 'Filing proof cannot be attached before the appeal is marked filed.',

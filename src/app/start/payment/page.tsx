@@ -1,14 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
 import { PROPERTY_ISSUES, PropertyIssueIcon, clearBrowserWizardProgress, useWizard } from '@/components/intake/WizardLayout';
+import WeakCaseSaleRefusal from '@/components/intake/WeakCaseSaleRefusal';
+import VerificationTaskCard from '@/components/case/VerificationTaskCard';
+import { evaluateJourneyC } from '@/lib/jurisdiction/journey-c';
 import Button from '@/components/ui/Button';
-import { formatPrice, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
+import { formatPrice, getPriceBreakdown, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
+import PriceBreakdown from '@/components/pricing/PriceBreakdown';
 import { isIndependentValuationPurpose } from '@/lib/assignments/routing';
+import { caseSaleReadinessFromWizard } from '@/lib/intake/case-sale-readiness';
 import { buildEvidenceReadiness, serializeEvidenceReadiness } from '@/lib/intake/evidence-readiness';
 import { buildOwnerStatementPayload, situationAnswersComplete, yearsOwnedLabel } from '@/lib/intake/owner-statements';
 import type { ReviewTier } from '@/types/database';
@@ -110,11 +115,15 @@ function TierCard({
   tier,
   selected,
   price,
+  basePrice,
+  discounted,
   onSelect,
 }: {
   tier: PurchasableTier;
   selected: boolean;
   price: number;
+  basePrice: number;
+  discounted: boolean;
   onSelect: () => void;
 }) {
   const details = TIER_DETAILS[tier];
@@ -156,7 +165,11 @@ function TierCard({
         ))}
       </ul>
 
-      <p className="font-display text-2xl text-gold">{formatPrice(price)}</p>
+      <p className="text-xs text-cream/45">Base price {formatPrice(basePrice)}</p>
+      {discounted && (
+        <p className="mt-1 text-xs text-cream/45">Tax-bill discount 15% · amount due {formatPrice(price)}</p>
+      )}
+      <p className="mt-1 font-display text-2xl text-gold">{formatPrice(price)}</p>
       <p className="mt-1 text-[10px] leading-relaxed text-cream/35">{details.delivery}</p>
     </button>
   );
@@ -312,10 +325,16 @@ function CheckoutForm() {
 
           <div className="h-px bg-gold/10" />
 
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-cream">Total</span>
-            <span className="font-display text-2xl text-gold">{formatPrice(priceCents)}</span>
-          </div>
+          {state.serviceType && state.propertyType ? (
+            <PriceBreakdown
+              breakdown={getPriceBreakdown(state.serviceType, state.propertyType, selectedTier, state.hasTaxBill)}
+            />
+          ) : (
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-cream">Amount due</span>
+              <span className="font-display text-2xl text-gold">{formatPrice(priceCents)}</span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -382,6 +401,12 @@ export default function PaymentPage() {
   const [referralStatus, setReferralStatus] = useState<'idle' | 'validating' | 'valid' | 'invalid'>('idle');
   const [referralDiscount, setReferralDiscount] = useState(0);
   const [referralError, setReferralError] = useState('');
+  const [jurisdictionGate, setJurisdictionGate] = useState<
+    | { status: 'not_required' | 'checking' }
+    | { status: 'verified'; message: string }
+    | { status: 'blocked'; message: string; retryable: boolean }
+  >({ status: state.serviceType === 'tax_appeal' ? 'checking' : 'not_required' });
+  const [jurisdictionRetry, setJurisdictionRetry] = useState(0);
 
   const isTaxAppeal = state.serviceType === 'tax_appeal';
   const supportsInstantGuidedFiling =
@@ -389,6 +414,19 @@ export default function PaymentPage() {
   const selectedTier = normalizeTier(
     state.reviewTier,
     supportsInstantGuidedFiling
+  );
+  const saleReadiness = useMemo(() => caseSaleReadinessFromWizard(state), [state]);
+  const appealSaleRefused = isTaxAppeal && !saleReadiness.appealSaleAllowed;
+  const journeyC = useMemo(
+    () =>
+      evaluateJourneyC({
+        countyName: state.address?.county,
+        township: state.township,
+        forumId: state.ownershipKind === 'entity' ? 'cook_board_individual_owner' : 'cook_assessor_smartfile',
+        ownershipKind: state.ownershipKind,
+        sourceVerified: false,
+      }),
+    [state.address?.county, state.township, state.ownershipKind]
   );
 
   useEffect(() => {
@@ -402,6 +440,77 @@ export default function PaymentPage() {
     if (!situationAnswersComplete(state)) {
       router.push('/start/situation');
       return;
+    }
+
+    if (state.serviceType !== 'tax_appeal') {
+      setJurisdictionGate({ status: 'not_required' });
+    } else if (!state.address) {
+      setJurisdictionGate({
+        status: 'blocked',
+        message: 'A complete property address is required before checkout.',
+        retryable: false,
+      });
+    } else {
+      const controller = new AbortController();
+      setJurisdictionGate({ status: 'checking' });
+      void fetch('/api/jurisdiction-screen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          service_type: state.serviceType,
+          property_address: state.address.line1,
+          city: state.address.city,
+          state: state.address.state,
+          zip: state.address.zip,
+          county: state.address.county,
+        }),
+      })
+        .then(async (response) => {
+          const result = await response.json().catch(() => ({})) as {
+            allowed?: boolean;
+            message?: string;
+            retryable?: boolean;
+            jurisdiction?: {
+              filingAuthority?: string;
+              filingDeadline?: string;
+              ruleLastVerifiedDate?: string;
+            } | null;
+          };
+          if (controller.signal.aborted) return;
+          if (
+            response.ok &&
+            result.allowed &&
+            result.jurisdiction?.filingAuthority &&
+            result.jurisdiction.filingDeadline &&
+            result.jurisdiction.ruleLastVerifiedDate
+          ) {
+            setJurisdictionGate({
+              status: 'verified',
+              message: result.message ?? 'Jurisdiction verified.',
+            });
+            return;
+          }
+          setJurisdictionGate({
+            status: 'blocked',
+            message:
+              result.message ??
+              'Resourceful could not verify this jurisdiction’s forum, deadline, filing authority, and forms. No payment will be collected.',
+            retryable: result.retryable ?? response.status >= 500,
+          });
+        })
+        .catch((error) => {
+          if (controller.signal.aborted) return;
+          setJurisdictionGate({
+            status: 'blocked',
+            message:
+              error instanceof Error && error.name !== 'AbortError'
+                ? 'Resourceful could not verify the jurisdiction right now. No payment will be collected.'
+                : 'Jurisdiction verification was interrupted.',
+            retryable: true,
+          });
+        });
+      return () => controller.abort();
     }
 
     if (selectedTier !== state.reviewTier) {
@@ -419,7 +528,7 @@ export default function PaymentPage() {
         }
       });
     });
-  }, [router, selectedTier, setCurrentStep, state, updateState]);
+  }, [jurisdictionRetry, router, selectedTier, setCurrentStep, state, updateState]);
 
   const handleTierSelect = (tier: PurchasableTier) => {
     const priceCents = state.serviceType && state.propertyType
@@ -466,6 +575,21 @@ export default function PaymentPage() {
 
     if (!situationAnswersComplete(state)) {
       router.push('/start/situation');
+      return;
+    }
+
+    if (state.serviceType === 'tax_appeal' && !caseSaleReadinessFromWizard(state).appealSaleAllowed) {
+      setCreateError('Resourceful will not sell a tax-appeal case while the evidence is weak or the likely benefit is minimal.');
+      return;
+    }
+
+    if (state.serviceType === 'tax_appeal' && journeyC.kind !== 'none') {
+      setCreateError('Checkout stays closed for this filing window, ownership path, or filing status.');
+      return;
+    }
+
+    if (state.serviceType === 'tax_appeal' && jurisdictionGate.status !== 'verified') {
+      setCreateError('Checkout stays closed until the filing forum, deadline, authority, and forms are verified.');
       return;
     }
 
@@ -563,16 +687,114 @@ export default function PaymentPage() {
     : basePrice;
 
   if (!state.clientSecret) {
+    if (appealSaleRefused) {
+      return (
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <header className="mb-10 text-center animate-fade-in">
+            <span className="rf-kicker">Checkout</span>
+            <h1 className="mt-2 font-display text-3xl text-cream">Tax-appeal checkout stays closed</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+              Resourceful does not open appeal or filing payment when the case is weak or the likely benefit is minimal.
+            </p>
+          </header>
+          <WeakCaseSaleRefusal
+            review={saleReadiness}
+            onAddNotice={() => router.push('/start/property')}
+            onDocumentIssues={() => router.push('/start/situation')}
+            onStartOver={() => router.push('/start')}
+          />
+        </main>
+      );
+    }
+
+    if (isTaxAppeal && journeyC.kind !== 'none') {
+      return (
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <header className="mb-10 text-center animate-fade-in">
+            <span className="rf-kicker">Checkout</span>
+            <h1 className="mt-2 font-display text-3xl text-cream">Checkout stays closed</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+              {journeyC.headline}. No payment is collected.
+            </p>
+          </header>
+          <div role="alert" className="rounded-xl border border-amber-500/25 bg-amber-500/[0.055] px-5 py-4">
+            <p className="text-sm font-medium text-amber-200">{journeyC.headline}</p>
+            <p className="mt-2 text-sm leading-relaxed text-cream/60">{journeyC.message}</p>
+          </div>
+          <div className="mt-5 space-y-4">
+            {journeyC.verificationTasks.map((task) => (
+              <VerificationTaskCard key={task.id} task={task} />
+            ))}
+          </div>
+        </main>
+      );
+    }
+
+    if (isTaxAppeal && jurisdictionGate.status !== 'verified') {
+      return (
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <header className="mb-10 text-center animate-fade-in">
+            <span className="rf-kicker">Checkout</span>
+            <h1 className="mt-2 font-display text-3xl text-cream">Checkout stays closed</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+              Resourceful does not open payment until the filing forum, deadline, authority, and forms are verified for this property.
+            </p>
+          </header>
+          <div
+            role={jurisdictionGate.status === 'blocked' ? 'alert' : 'status'}
+            className="rounded-xl border border-amber-500/25 bg-amber-500/[0.055] px-5 py-4"
+          >
+            <p className="text-sm font-medium text-amber-200">
+              {jurisdictionGate.status === 'checking' ? 'Verifying jurisdiction rules…' : 'Eligibility review required'}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-cream/60">
+              {jurisdictionGate.status === 'blocked'
+                ? jurisdictionGate.message
+                : 'Checkout remains locked until the jurisdiction contract is confirmed.'}
+            </p>
+            {jurisdictionGate.status === 'blocked' && (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {jurisdictionGate.retryable && (
+                  <button
+                    type="button"
+                    onClick={() => setJurisdictionRetry((value) => value + 1)}
+                    className="text-xs font-medium text-gold hover:text-gold-light"
+                  >
+                    Verify again
+                  </button>
+                )}
+                <a href="mailto:support@resourceful.app" className="text-xs text-cream/60 underline hover:text-cream/80">
+                  Request manual review
+                </a>
+                <button
+                  type="button"
+                  onClick={() => router.push('/start/property')}
+                  className="text-xs font-medium text-gold hover:text-gold-light"
+                >
+                  Return to property
+                </button>
+              </div>
+            )}
+          </div>
+        </main>
+      );
+    }
+
     return (
       <main className="mx-auto max-w-3xl px-6 py-12">
         <header className="mb-10 text-center animate-fade-in">
-          <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-            Step 5 — Service and delivery
-          </span>
-          <h1 className="font-display text-3xl text-cream">Choose the level of support</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-cream/50">
-            Select the work Resourceful can deliver as purchased. Filing or representation on your behalf requires a separate eligibility review and written engagement.
+          <span className="rf-kicker">Checkout</span>
+          <h1 className="mt-2 font-display text-3xl text-cream">Choose the level of support</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+            Residential base prices are $49, $149, and $199. A readable tax bill takes 15% off. Representation is not sold at instant checkout.
           </p>
+          {state.serviceType && state.propertyType && (
+            <div className="mx-auto mt-5 max-w-sm rounded-file border border-gold/15 bg-navy-light/35 p-4 text-left">
+              <PriceBreakdown
+                breakdown={getPriceBreakdown(state.serviceType, state.propertyType, selectedTier, state.hasTaxBill)}
+              />
+            </div>
+          )}
         </header>
 
         <div className="space-y-6 animate-slide-up">
@@ -596,6 +818,10 @@ export default function PaymentPage() {
                 price={state.serviceType && state.propertyType
                   ? getPriceCents(state.serviceType, state.propertyType, tier, state.hasTaxBill)
                   : 0}
+                basePrice={state.serviceType && state.propertyType
+                  ? getPriceCents(state.serviceType, state.propertyType, tier, false)
+                  : 0}
+                discounted={Boolean(state.hasTaxBill)}
                 onSelect={() => handleTierSelect(tier)}
               />
             ))}

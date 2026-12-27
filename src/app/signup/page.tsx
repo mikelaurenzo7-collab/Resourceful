@@ -95,19 +95,16 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-pattern flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-10">
-          <a href="/" className="inline-flex flex-col items-center gap-2 mb-6 hover:opacity-80 transition-opacity">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-gold-light to-gold-dark flex items-center justify-center">
-              <span className="text-navy-deep font-bold text-xl">R</span>
-            </div>
-            <Wordmark className="font-display text-base text-cream/70 tracking-wide" />
+    <div className="min-h-screen bg-navy-deep px-6 py-12">
+      <div className="mx-auto w-full max-w-md">
+        <div className="mb-8">
+          <a href="/" className="mb-6 inline-flex">
+            <Wordmark className="text-base" />
           </a>
-          <h1 className="font-display text-3xl text-cream mb-2">Create Your Account</h1>
-          <p className="text-cream/50 text-sm">
-            Join thousands of property owners saving on their taxes.
+          <p className="rf-kicker">New case account</p>
+          <h1 className="mt-2 font-display text-3xl text-cream">Create the account that holds the file.</h1>
+          <p className="mt-3 text-sm text-cream/60">
+            Keep the assessment, evidence, filing proof, and decision in one place.
           </p>
         </div>
 
@@ -165,7 +162,7 @@ export default function SignupPage() {
               className="w-full rounded-lg border border-gold/20 bg-navy-deep/60 px-4 py-3 text-cream placeholder:text-cream/30 focus:border-gold focus:ring-2 focus:ring-gold/15 focus:outline-none transition-all"
             />
             <p className="mt-1.5 text-xs text-cream/25">
-              Optional. We&apos;ll only use this to notify you when your report is ready.
+              Optional. We&apos;ll only use this to notify you when the case workfile is ready.
             </p>
           </div>
 

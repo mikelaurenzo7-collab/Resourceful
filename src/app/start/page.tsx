@@ -128,20 +128,28 @@ export default function GoalsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-10 sm:px-6 sm:py-12">
-      <header className="mb-8 text-center animate-fade-in sm:mb-10">
-        <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-          Step 1 — Choose the decision
-        </span>
-        <h1 className="mb-3 font-display text-3xl text-cream md:text-4xl">
-          What property question are you trying to answer?
-        </h1>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-cream/55 sm:text-base">
-          Start with the outcome. Resourceful then checks the property, available evidence, jurisdiction, required scope, and level of review before payment.
-        </p>
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <header className="mb-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div>
+          <span className="rf-kicker">Open a case</span>
+          <h1 className="mt-2 font-display text-3xl text-cream md:text-4xl">
+            Start the file with the decision you need to make.
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream/60 sm:text-base">
+            Resourceful then checks the property, evidence, jurisdiction, and scope before payment.
+          </p>
+        </div>
+        <aside className="rounded-file border border-gold/15 bg-navy-light/35 p-4 text-sm text-cream/65">
+          <p className="rf-kicker">This intake will answer</p>
+          <ul className="mt-2 space-y-1">
+            <li>Where the case starts</li>
+            <li>What evidence is still missing</li>
+            <li>Whether the deadline can be verified</li>
+          </ul>
+        </aside>
       </header>
 
-      <section className="mb-6 grid gap-3 rounded-2xl border border-gold/15 bg-navy-light/35 p-4 sm:grid-cols-3 sm:p-5" aria-label="Intake principles">
+      <section className="mb-6 hidden gap-3 rounded-file border border-gold/15 bg-navy-light/35 p-4 sm:grid sm:grid-cols-3 sm:p-5" aria-label="Intake principles">
         {[
           ['Any U.S. address', 'The address can enter intake even when local coverage still needs verification.'],
           ['Scope before payment', 'Unsupported services or jurisdictions are disclosed, rescoped, or declined.'],

@@ -4,6 +4,7 @@
 // https://nextjs.org/docs/app/api-reference/file-conventions/instrumentation-client
 
 import * as Sentry from '@sentry/nextjs';
+import { maskSentryEvent } from '@/lib/sentry/mask-event';
 
 // Export router transition hook for navigation instrumentation
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
@@ -31,4 +32,8 @@ Sentry.init({
     'ChunkLoadError',
     /^cancelled$/i,
   ],
+
+  beforeSend(event) {
+    return maskSentryEvent(event);
+  },
 });

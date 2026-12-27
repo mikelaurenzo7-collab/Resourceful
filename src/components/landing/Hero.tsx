@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import CookNoticeScreen from '@/components/landing/CookNoticeScreen';
 
 interface ParsedAddress {
   line1: string;
@@ -173,48 +174,29 @@ export default function Hero() {
     : '/start';
 
   return (
-    <section className="relative overflow-hidden bg-aurora">
-      <div className="absolute inset-0 z-[1] bg-pattern opacity-40 pointer-events-none" />
-      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-navy-deep/60 via-navy-deep/80 to-navy-deep pointer-events-none" />
+    <section className="relative overflow-hidden bg-navy-deep">
+      <div className="relative z-10 mx-auto grid max-w-marketing gap-10 px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+        <div>
+          <p className="rf-kicker">Property assessment case file</p>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 pb-24 pt-32 sm:pb-28 sm:pt-36">
-        <div className="text-center">
-          <div className="mb-6 flex items-center justify-center gap-3 animate-fade-in sm:mb-8">
-            <span className="h-px w-8 bg-gradient-to-r from-transparent via-gold/60 to-transparent sm:w-12" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70 sm:text-xs">
-              Property assessment case file
-            </span>
-            <span className="h-px w-8 bg-gradient-to-r from-transparent via-gold/60 to-transparent sm:w-12" />
-          </div>
-
-          <h1
-            className="mx-auto max-w-5xl animate-fade-in font-display text-4xl leading-[1.08] tracking-tight text-cream sm:text-5xl md:text-6xl lg:text-7xl"
-            style={{ animationDelay: '0.15s' }}
-          >
-            Keep the whole assessment case
-            <br className="hidden sm:block" />
-            <span className="font-mixed-italic text-gold"> in one file.</span>
+          <h1 className="mt-4 max-w-3xl font-display text-[2.15rem] leading-[1.12] tracking-tight text-cream sm:text-5xl">
+            Keep the whole assessment case{' '}
+            <span className="italic text-gold-light">in one file.</span>
           </h1>
 
-          <p
-            className="mx-auto mt-6 max-w-3xl animate-fade-in text-base leading-relaxed text-cream/65 sm:mt-8 sm:text-lg md:text-xl"
-            style={{ animationDelay: '0.35s' }}
-          >
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-cream/70 sm:text-lg">
             Resourceful takes the owner from the assessment notice to evidence, the correct filing,
             hearing preparation, and a recorded decision. The workfile is reviewed before delivery,
             and a packet marked ready is not filed.
           </p>
 
-          <div
-            className="mx-auto mt-9 max-w-2xl animate-fade-in sm:mt-11"
-            style={{ animationDelay: '0.5s' }}
-          >
-            <div ref={containerRef} className="relative group">
+          <div className="mt-8 max-w-xl">
+            <div ref={containerRef} className="relative">
               <label htmlFor="hero-property-address" className="sr-only">
                 Property address
               </label>
               <svg
-                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gold/45 transition-colors group-focus-within:text-gold/80"
+                className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gold/70"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -236,7 +218,7 @@ export default function Hero() {
                 onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
                 onKeyDown={handleKeyDown}
                 placeholder="Enter the property address"
-                className="w-full rounded-xl border border-cream/[0.12] bg-navy-light/65 py-4 pl-12 pr-28 text-base text-cream placeholder:text-cream/40 transition-all focus:border-gold/55 focus:bg-navy-light/85 focus:outline-none focus:ring-2 focus:ring-gold/25"
+                className="min-h-12 w-full rounded-md border border-cream/15 bg-navy-light/70 py-3.5 pl-12 pr-4 text-base text-cream placeholder:text-cream/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
                 autoComplete="off"
                 role="combobox"
                 aria-controls={showSuggestions ? 'hero-address-listbox' : undefined}
@@ -244,9 +226,9 @@ export default function Hero() {
                 aria-autocomplete="list"
                 aria-activedescendant={activeIndex >= 0 ? `hero-suggestion-${activeIndex}` : undefined}
               />
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-cream/40">
-                {isSearching ? 'Searching…' : 'Public record check'}
-              </span>
+              <p className="mt-2 text-left text-xs text-cream/60">
+                {isSearching ? 'Searching public records…' : 'Public-record check. This does not open a paid case.'}
+              </p>
 
               {showSuggestions && suggestions.length > 0 && (
                 <ul
@@ -274,6 +256,8 @@ export default function Hero() {
                 </ul>
               )}
             </div>
+
+            <CookNoticeScreen />
 
             {(recordLoading || record) && (
               <div className="mt-4 rounded-xl border border-cream/[0.1] bg-navy-light/55 p-5 text-left shadow-lg">
@@ -320,30 +304,44 @@ export default function Hero() {
             )}
           </div>
 
-          <div className="mt-8 animate-fade-in sm:mt-10" style={{ animationDelay: '0.65s' }}>
-            <Link
-              href={ctaHref}
-              className="btn-glow inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark px-9 py-4 text-base font-semibold text-navy-deep shadow-gold transition-all duration-300 hover:scale-[1.03] hover:brightness-110 hover:shadow-gold-lg"
-            >
-              Open my case
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 8 4 4m0 0-4 4m4-4H3" />
-              </svg>
+          <div className="mt-7">
+            <Link href={ctaHref} className="rf-btn rf-btn-primary px-8">
+              Open a case
             </Link>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-cream/45">
-              <span>Deadline and evidence gaps first</span>
-              <span className="hidden text-cream/15 sm:inline">•</span>
-              <span>Reviewed workfile, not a black-box score</span>
-              <span className="hidden text-cream/15 sm:inline">•</span>
-              <span>Filing proof before “filed”</span>
-            </div>
-            <p className="mx-auto mt-3 max-w-2xl text-[11px] leading-relaxed text-cream/30">
+            <p className="mt-3 max-w-xl text-[11px] leading-relaxed text-cream/60">
               Screening does not guarantee appeal eligibility, a reduced assessment, or tax savings.
               Filing rules and deadlines vary by jurisdiction.
             </p>
           </div>
         </div>
+
+        <aside className="rounded-file border border-gold/20 bg-navy-light/45 p-5" aria-label="Sample case file">
+          <p className="rf-kicker">Sample case file</p>
+          <h2 className="mt-2 font-display text-2xl text-cream">1842 Willow Creek Drive</h2>
+          <p className="mt-1 text-sm text-cream/55">Austin, TX · Tax appeal</p>
+          <dl className="mt-5 space-y-3 text-sm">
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Where is my case</dt>
+              <dd className="mt-1 text-cream">Workfile delivered. Packet ready, not filed.</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Next action</dt>
+              <dd className="mt-1 text-cream">File the protest in your own name.</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Deadline</dt>
+              <dd className="mt-1 text-cream">May 15, 2027 · confirm with the county</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">Evidence missing</dt>
+              <dd className="mt-1 text-cream">Hearing exhibits still recommended</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">What happens next</dt>
+              <dd className="mt-1 text-cream">Record a confirmation number or receipt after filing.</dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </section>
   );

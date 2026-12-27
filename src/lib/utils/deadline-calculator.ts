@@ -5,6 +5,7 @@
 // Used by the filing guide to generate urgency messaging and countdowns.
 
 import type { CountyRule } from '@/types/database';
+import { formatCalendarDate, parseCalendarDate, toCalendarDateString } from '@/lib/utils/calendar-date';
 
 export interface DeadlineInfo {
   deadline: string | null;       // ISO date string (YYYY-MM-DD)
@@ -28,6 +29,7 @@ export type DeadlineCountyRule = Pick<
   | 'appeal_window_end_month'
   | 'appeal_window_end_day'
   | 'current_tax_year'
+  | 'county_fips'
 >;
 
 export function calculateDeadline(countyRule: DeadlineCountyRule | null): DeadlineInfo {
@@ -41,12 +43,22 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
     };
   }
 
+  if (countyRule.county_fips === '17031') {
+    return {
+      deadline: null,
+      daysRemaining: null,
+      source: 'unknown',
+      urgencyLevel: 'unknown',
+      displayText: 'Cook County deadlines are township-specific and forum-specific. A closed or unpublished window does not support a filing-deadline promise.',
+    };
+  }
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   // Strategy 1: Exact deadline date
   if (countyRule.next_appeal_deadline) {
-    const deadline = new Date(countyRule.next_appeal_deadline);
+    const deadline = parseCalendarDate(countyRule.next_appeal_deadline);
     deadline.setHours(0, 0, 0, 0);
     const daysRemaining = Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
@@ -70,7 +82,7 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
     const daysRemaining = Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
     return {
-      deadline: deadline.toISOString().split('T')[0],
+      deadline: toCalendarDateString(deadline),
       daysRemaining,
       source: 'calculated',
       urgencyLevel: getUrgencyLevel(daysRemaining),
@@ -85,7 +97,7 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
     if (extracted) {
       const daysRemaining = Math.ceil((extracted.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       return {
-        deadline: extracted.toISOString().split('T')[0],
+        deadline: toCalendarDateString(extracted),
         daysRemaining,
         source: 'calculated',
         urgencyLevel: getUrgencyLevel(daysRemaining),
@@ -120,7 +132,7 @@ function getUrgencyLevel(daysRemaining: number): DeadlineInfo['urgencyLevel'] {
 }
 
 function formatDeadlineText(deadline: Date, daysRemaining: number): string {
-  const formatted = deadline.toLocaleDateString('en-US', {
+  const formatted = formatCalendarDate(toCalendarDateString(deadline), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

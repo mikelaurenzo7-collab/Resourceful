@@ -5,12 +5,14 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if authStore.isRestoring {
+            if DesignPreview.isEnabled {
+                CaseHomeView()
+            } else if authStore.isRestoring {
                 ZStack {
-                    Brand.navyDeep.ignoresSafeArea()
+                    Brand.paper.ignoresSafeArea()
                     ProgressView("Loading case file…")
                         .tint(Brand.gold)
-                        .foregroundStyle(Brand.cream)
+                        .foregroundStyle(Brand.ink)
                 }
             } else if authStore.isSignedIn {
                 CaseHomeView()
@@ -18,5 +20,6 @@ struct RootView: View {
                 SignInView()
             }
         }
+        .preferredColorScheme(authStore.isSignedIn || DesignPreview.isEnabled ? .light : .dark)
     }
 }

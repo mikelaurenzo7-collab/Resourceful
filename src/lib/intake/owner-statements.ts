@@ -21,9 +21,13 @@ export const PREVIOUS_APPEAL_OUTCOMES: { value: PreviousAppealOutcome; label: st
   { value: 'unknown', label: 'I do not remember the outcome' },
 ];
 
+export type OwnershipKind = 'individual' | 'entity' | 'unknown';
+
 export interface IntakeOwnerStatementInput {
   serviceType: ServiceType | null;
   propertyType: PropertyType | null;
+  ownershipKind: OwnershipKind | null;
+  township: string;
   ownerOccupied: boolean | null;
   ownerOccupiedAreaPct: string;
   yearsOwned: YearsOwnedRange | '';
@@ -92,6 +96,9 @@ export function normalizeYearsOwned(value: unknown): YearsOwnedRange | '' {
 export function situationAnswersComplete(input: IntakeOwnerStatementInput): boolean {
   if (input.serviceType !== 'tax_appeal') return true;
   if (input.ownerOccupied === null || !input.yearsOwned || input.previousAppeal === null) {
+    return false;
+  }
+  if (input.ownershipKind === null) {
     return false;
   }
   if (input.previousAppeal && !/^\d{4}$/.test(input.previousAppealYear.trim())) {

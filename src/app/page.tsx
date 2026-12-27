@@ -1,70 +1,55 @@
 import Hero from '@/components/landing/Hero';
-import ServiceCards from '@/components/landing/ServiceCards';
 import HowItWorks from '@/components/landing/HowItWorks';
-import PropertyIntelligence from '@/components/landing/PropertyIntelligence';
 import FAQ from '@/components/landing/FAQ';
 import Footer from '@/components/landing/Footer';
 import PricingTable from '@/components/landing/PricingTable';
-import Testimonials from '@/components/landing/Testimonials';
-import SampleReport from '@/components/landing/SampleReport';
+import FreeFilingDisclosure from '@/components/landing/FreeFilingDisclosure';
 import { ServiceJsonLd, FAQJsonLd } from '@/components/seo/JsonLd';
-import { ScrollAnimations } from '@/components/ui/ScrollAnimations';
 import Link from 'next/link';
 import Wordmark from '@/components/ui/Wordmark';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { formatPrice, getPriceCents } from '@/config/pricing';
 
 export const metadata = buildMetadata({
-  title: 'RESOURCEFUL | Property Assessment Case Operating System',
+  title: 'Resourceful | Property Assessment Case Operating System',
   description:
     'Open a case from the assessment notice: check the record, build the evidence, complete the correct filing, prepare for the hearing, and record the decision.',
 });
 
-const trustSignals = [
-  {
-    title: 'One case file',
-    description: 'Deadline, evidence gaps, workfile, filing proof, and outcome stay together instead of stopping at a PDF.',
-  },
-  {
-    title: 'Clear service scope',
-    description: 'Analysis, filing support, representation, and regulated appraisal work remain clearly separated.',
-  },
-  {
-    title: 'Human reviewed',
-    description: 'Unknowns are flagged, calculations stay visible, and every paid case is reviewed before delivery.',
-  },
+const caseQuestions = [
+  { label: 'Where is my case', value: 'One file from the notice to the decision' },
+  { label: 'Next action', value: 'The exact step the case still needs' },
+  { label: 'Deadline', value: 'A verified date, or a task to confirm it' },
+  { label: 'Evidence missing', value: 'Photos, tax bill, and records stay visible' },
+  { label: 'What happens next', value: 'Workfile, filing proof, hearing, outcome' },
+];
+
+const priceLadder = [
+  { name: 'Case Analysis', price: getPriceCents('tax_appeal', 'residential', 'auto') },
+  { name: 'Expert Review', price: getPriceCents('tax_appeal', 'residential', 'expert_reviewed') },
+  { name: 'Guided Filing', price: getPriceCents('tax_appeal', 'residential', 'guided_filing') },
 ];
 
 export default function HomePage() {
   return (
     <div className="min-h-screen overflow-x-clip">
-      <ScrollAnimations />
       <ServiceJsonLd />
       <FAQJsonLd />
 
       <nav
-        className="fixed inset-x-0 top-0 z-50 border-b border-cream/[0.06] bg-navy-deep/92 backdrop-blur-xl"
+        className="fixed inset-x-0 top-0 z-50 border-b border-cream/10 bg-navy-deep/95"
         aria-label="Primary navigation"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 md:h-20">
-          <Link
-            href="/"
-            className="shrink-0 rounded-md font-display text-lg text-cream transition-colors hover:text-gold-light focus:outline-none focus:ring-2 focus:ring-gold/50 sm:text-xl"
-            aria-label="RESOURCEFUL home"
-          >
-            <Wordmark />
+        <div className="mx-auto flex h-16 max-w-marketing items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="shrink-0 rounded-md focus:outline-none focus:ring-2 focus:ring-gold/50" aria-label="Resourceful home">
+            <Wordmark className="text-lg" />
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
-            <Link
-              href="/login"
-              className="rounded-md px-2.5 py-2 text-xs text-cream/70 transition-colors hover:text-cream focus:outline-none focus:ring-2 focus:ring-gold/50 sm:px-3 sm:text-sm"
-            >
+            <Link href="/login" className="rounded-md px-2.5 py-2 text-sm text-cream/70 hover:text-cream">
               Sign in
             </Link>
-            <Link
-              href="/start"
-              className="whitespace-nowrap rounded-lg bg-gradient-to-r from-gold-light via-gold to-gold-dark px-3.5 py-2 text-xs font-semibold text-navy-deep transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-navy-deep sm:px-5 sm:py-2.5 sm:text-sm"
-            >
-              Open my case
+            <Link href="/start" className="rf-btn rf-btn-primary min-h-10 px-3.5 py-2 text-sm">
+              Open a case
             </Link>
           </div>
         </div>
@@ -73,76 +58,53 @@ export default function HomePage() {
       <main>
         <Hero />
 
-        <section className="relative border-y border-cream/[0.05]" aria-label="Service principles" data-animate>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-gold/[0.025] to-transparent" />
-          <div className="relative mx-auto grid max-w-6xl gap-7 px-6 py-10 md:grid-cols-3 md:gap-10 md:py-12">
-            {trustSignals.map((signal, index) => (
-              <article
-                key={signal.title}
-                className="mx-auto max-w-sm text-center"
-                data-animate
-                data-delay={String((index + 1) * 100)}
-              >
-                <h2 className="font-display text-lg text-cream">{signal.title}</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-cream/52">{signal.description}</p>
+        <section className="border-y border-cream/10 bg-navy" aria-label="Residential price ladder">
+          <div className="mx-auto max-w-marketing px-4 py-8 sm:px-6">
+            <p className="rf-kicker">Residential tax-appeal prices</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {priceLadder.map((tier) => (
+                <article key={tier.name} className="rounded-file border border-gold/20 bg-navy-light/40 p-4">
+                  <p className="text-sm text-cream/60">{tier.name}</p>
+                  <p className="mt-1 font-display text-3xl text-gold">{formatPrice(tier.price)}</p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-cream/60">
+              A readable tax bill takes 15% off at checkout. The base price, discount, and amount due are shown separately.
+            </p>
+          </div>
+        </section>
+
+        <section className="border-b border-cream/10" aria-label="What every case screen answers">
+          <div className="mx-auto grid max-w-marketing gap-4 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
+            {caseQuestions.map((item) => (
+              <article key={item.label}>
+                <p className="rf-kicker">{item.label}</p>
+                <p className="mt-2 text-sm leading-relaxed text-cream/75">{item.value}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <ServiceCards />
+        <FreeFilingDisclosure />
         <HowItWorks />
-
-        <div className="mx-auto max-w-6xl px-6" aria-hidden="true">
-          <div className="divider-glow" />
-        </div>
-
-        <SampleReport />
-
-        <div className="mx-auto max-w-6xl px-6" aria-hidden="true">
-          <div className="divider-glow" />
-        </div>
-
-        <PropertyIntelligence />
-
-        <div className="mx-auto max-w-6xl px-6" aria-hidden="true">
-          <div className="divider-glow" />
-        </div>
-
-        <Testimonials />
-
-        <div className="mx-auto max-w-6xl px-6" aria-hidden="true">
-          <div className="divider-glow" />
-        </div>
-
         <PricingTable />
-
-        <div className="mx-auto max-w-6xl px-6" aria-hidden="true">
-          <div className="divider-glow" />
-        </div>
-
         <FAQ />
 
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20" data-animate>
-          <div className="card-elevated relative overflow-hidden rounded-2xl px-6 py-10 text-center sm:px-10 sm:py-14 md:px-16 md:py-16">
-            <div className="pointer-events-none absolute left-1/2 top-0 h-[280px] w-[min(700px,120vw)] -translate-x-1/2 rounded-full bg-gold/[0.04] blur-[120px]" />
-            <h2 className="text-glow-gold relative font-display text-3xl leading-tight tracking-tight text-cream md:text-5xl">
-              Start with the assessment notice
+        <section className="mx-auto max-w-marketing px-4 py-16 sm:px-6">
+          <div className="rounded-file border border-gold/20 bg-navy-light/40 px-6 py-10 sm:px-10">
+            <p className="rf-kicker">Start with the notice</p>
+            <h2 className="mt-3 font-display text-3xl text-cream md:text-4xl">
+              Open the case before the deadline moves
             </h2>
-            <p className="relative mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/52 md:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-cream/65">
               Enter the property address, review the available public record, and see what the case still needs before choosing a paid service.
             </p>
-            <Link
-              href="/start"
-              className="btn-glow relative mt-8 inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark px-7 py-3.5 text-sm font-semibold text-navy-deep shadow-gold transition-all hover:brightness-110 sm:mt-10 sm:px-10 sm:py-4 sm:text-base"
-            >
-              Open my case
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 8 4 4m0 0-4 4m4-4H3" />
-              </svg>
+            <Link href="/start" className="rf-btn rf-btn-primary mt-8">
+              Open a case
             </Link>
-            <p className="relative mx-auto mt-5 max-w-2xl text-xs leading-relaxed text-cream/35">
-              Screening does not guarantee appeal eligibility, filing acceptance, a reduced assessment, or tax savings. Rules and deadlines vary by jurisdiction.
+            <p className="mt-5 max-w-2xl text-xs leading-relaxed text-cream/60">
+              Screening does not guarantee appeal eligibility, filing acceptance, a reduced assessment, or tax savings. Unsigned work is an AI-assisted valuation analysis. A packet marked ready is not filed. Representation is not sold at instant checkout.
             </p>
           </div>
         </section>

@@ -1,4 +1,7 @@
 import type { DeadlineInfo } from '@/lib/utils/deadline-calculator';
+import type { VerificationTask } from '@/lib/jurisdiction/verification-task';
+import type { OwnershipKind } from '@/lib/jurisdiction/journey-c';
+import type { CookForumId } from '@/lib/jurisdiction/cook-county-forums';
 import type {
   CountyRule,
   FormSubmission,
@@ -50,7 +53,10 @@ export const CASE_NEXT_ACTION_KINDS = [
   'wait_for_support',
   'review_analysis',
   'verify_deadline',
+  'window_closed',
+  'counsel_review',
   'verify_authority',
+  'correct_filing',
   'file_appeal',
   'record_filing_proof',
   'prepare_for_hearing',
@@ -75,6 +81,7 @@ export type CaseFilingProofState =
   | 'authorization_required'
   | 'claimed_without_proof'
   | 'proof_recorded'
+  | 'rejected'
   | 'hearing'
   | 'decided';
 
@@ -100,6 +107,8 @@ export interface CaseFilingView {
   confirmationNumber: string | null;
   trackingNumber: string | null;
   receiptRecorded: boolean;
+  uploadRecorded: boolean;
+  accepted: boolean;
 }
 
 export interface CaseOutcomeView {
@@ -120,6 +129,7 @@ export interface CaseView {
   deadline: CaseDeadline | null;
   filing: CaseFilingView;
   outcome: CaseOutcomeView;
+  verificationTasks: VerificationTask[];
 }
 
 export type CaseReportInput = Pick<
@@ -153,6 +163,7 @@ export type CaseCountyRuleInput = Pick<
   | 'appeal_window_end_month'
   | 'appeal_window_end_day'
   | 'current_tax_year'
+  | 'county_fips'
   | 'hearing_typically_required'
   | 'appeal_board_name'
   | 'appeal_form_name'
@@ -164,6 +175,7 @@ export interface CaseFilingProofInput {
   trackingNumber?: string | null;
   receiptRecorded?: boolean | null;
   receiptUrl?: string | null;
+  uploadRecorded?: boolean | null;
 }
 
 export type CaseFormSubmissionInput = Pick<
@@ -171,9 +183,20 @@ export type CaseFormSubmissionInput = Pick<
   'confirmation_number' | 'submitted_at' | 'submission_status'
 >;
 
+export interface CaseJurisdictionContext {
+  countyFips?: string | null;
+  countyName?: string | null;
+  township?: string | null;
+  forumId?: CookForumId | null;
+  ownershipKind?: OwnershipKind | null;
+  assignedOperator?: string | null;
+  sourceVerified?: boolean;
+}
+
 export interface CaseViewInput {
   report: CaseReportInput;
   countyRule?: CaseCountyRuleInput | null;
   filingProof?: CaseFilingProofInput | null;
   formSubmission?: CaseFormSubmissionInput | null;
+  jurisdiction?: CaseJurisdictionContext | null;
 }

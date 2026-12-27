@@ -156,4 +156,26 @@ describe('filing progress lifecycle', () => {
       })
     ).toEqual({ valid: true });
   });
+
+  it('allows a filed appeal to be marked rejected and later corrected', () => {
+    expect(
+      validateFilingUpdate({
+        ...base,
+        currentFilingStatus: 'filed',
+        currentFiledAt: '2026-07-01',
+        currentFilingMethod: 'online',
+        requestedFilingStatus: 'rejected',
+      })
+    ).toEqual({ valid: true });
+
+    expect(
+      validateFilingUpdate({
+        ...base,
+        currentFilingStatus: 'rejected',
+        currentFiledAt: '2026-07-01',
+        currentFilingMethod: 'online',
+        requestedFilingStatus: 'ready_to_file',
+      })
+    ).toEqual({ valid: true });
+  });
 });

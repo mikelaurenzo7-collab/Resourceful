@@ -211,7 +211,29 @@ struct CaseDeadline: Decodable, Hashable {
         guard let date, !isUnverified else {
             return "Deadline unverified"
         }
-        return date
+        return CaseDeadline.displayFormatter.string(from: CaseDeadline.parse(date)) ?? date
+    }
+
+    private static let parseFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    private static let displayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter
+    }()
+
+    private static func parse(_ value: String) -> Date {
+        parseFormatter.date(from: value) ?? Date()
     }
 }
 
@@ -224,6 +246,11 @@ struct FilingProof: Decodable, Hashable {
         case confirmationNumberSnake = "confirmation_number"
         case receiptStoragePath
         case receiptStoragePathSnake = "receipt_storage_path"
+    }
+
+    init(confirmationNumber: String?, receiptStoragePath: String?) {
+        self.confirmationNumber = confirmationNumber
+        self.receiptStoragePath = receiptStoragePath
     }
 
     init(from decoder: Decoder) throws {

@@ -8,7 +8,7 @@ struct ResourcefulApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(authStore)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(DesignPreview.isEnabled ? .light : nil)
         }
     }
 }

@@ -4,7 +4,9 @@ import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useWizard } from '@/components/intake/WizardLayout';
+import WeakCaseSaleRefusal from '@/components/intake/WeakCaseSaleRefusal';
 import Button from '@/components/ui/Button';
+import { caseSaleReadinessFromWizard } from '@/lib/intake/case-sale-readiness';
 import {
   buildEvidenceReadiness,
   type EvidenceReadinessItem,
@@ -82,6 +84,9 @@ export default function EvidenceReadinessPage() {
   }), [state]);
 
   const canContinue = review.blockingMissing.length === 0;
+  const saleReadiness = useMemo(() => caseSaleReadinessFromWizard(state), [state]);
+  const appealSaleRefused =
+    state.serviceType === 'tax_appeal' && canContinue && !saleReadiness.appealSaleAllowed;
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
@@ -101,18 +106,34 @@ export default function EvidenceReadinessPage() {
         <ReadinessGroup title="Optional" items={review.optional} />
       </div>
 
-      <div className="mt-10 flex gap-4">
-        <Button variant="secondary" size="lg" onClick={() => router.push('/start/situation')}>
-          Back
-        </Button>
-        <Button size="lg" fullWidth disabled={!canContinue} onClick={() => router.push('/start/payment')}>
-          Continue to payment
-        </Button>
-      </div>
-      {!canContinue && (
-        <p className="mt-3 text-center text-xs text-amber-200">
-          Complete the required answers on the previous step before checkout.
-        </p>
+      {appealSaleRefused ? (
+        <div className="mt-8 space-y-4">
+          <WeakCaseSaleRefusal
+            review={saleReadiness}
+            onAddNotice={() => router.push('/start/property')}
+            onDocumentIssues={() => router.push('/start/situation')}
+            onStartOver={() => router.push('/start')}
+          />
+          <Button variant="secondary" size="lg" onClick={() => router.push('/start/situation')}>
+            Back
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-10 flex gap-4">
+            <Button variant="secondary" size="lg" onClick={() => router.push('/start/situation')}>
+              Back
+            </Button>
+            <Button size="lg" fullWidth disabled={!canContinue} onClick={() => router.push('/start/payment')}>
+              Continue to payment
+            </Button>
+          </div>
+          {!canContinue && (
+            <p className="mt-3 text-center text-xs text-amber-200">
+              Complete the required answers on the previous step before checkout.
+            </p>
+          )}
+        </>
       )}
     </main>
   );

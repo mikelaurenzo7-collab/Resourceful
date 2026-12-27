@@ -61,7 +61,7 @@ export default function FAQ() {
   return (
     <section className="mx-auto max-w-3xl px-6 py-24" aria-labelledby="faq-heading">
       <div className="text-center mb-14">
-        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase">
+        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
           Clear Answers
         </span>
         <h2 id="faq-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">

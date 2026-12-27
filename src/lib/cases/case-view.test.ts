@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCaseView } from './case-view';
+import { buildCaseView, happensNextLabel } from './case-view';
 import { hasDurableFilingProof } from './filing-proof';
 import { parsePipelineStageNumber } from './pipeline-stage';
 import type { CaseCountyRuleInput, CaseReportInput, CaseViewInput } from './types';
@@ -40,6 +40,7 @@ function countyFixture(overrides: Partial<CaseCountyRuleInput> = {}): CaseCounty
     appeal_window_end_month: 3,
     appeal_window_end_day: 31,
     current_tax_year: 2027,
+    county_fips: '48453',
     hearing_typically_required: true,
     appeal_board_name: 'Board of Review',
     appeal_form_name: 'Appeal Form 12',
@@ -323,6 +324,7 @@ describe('case next-action mapping', () => {
     });
     expect(packetReady.nextAction.kind).toBe('file_appeal');
     expect(packetReady.nextAction.description).toMatch(/packet marked ready is not filed/i);
+    expect(happensNextLabel(packetReady.nextAction.kind)).toBe('Record confirmation or a receipt');
     expect(packetReady.filing.provenFiled).toBe(false);
   });
 
@@ -421,5 +423,93 @@ describe('case next-action mapping', () => {
 
     expect(caseView.nextAction.kind).toBe('verify_authority');
     expect(caseView.filing.proofState).toBe('authorization_required');
+  });
+
+  it('shows a rejected filing as rejected even when an upload is on file', () => {
+    const caseView = view({
+      report: {
+        status: 'delivered',
+        delivered_at: '2026-12-12T00:00:00Z',
+        filing_status: 'rejected',
+        filed_at: '2026-12-20',
+        filing_method: 'online',
+      },
+      filingProof: { uploadRecorded: true, receiptUrl: 'rpt_1/other_00_receipt.jpg' },
+    });
+
+    expect(caseView.filing.proofState).toBe('rejected');
+    expect(caseView.filing.accepted).toBe(false);
+    expect(caseView.filing.provenFiled).toBe(false);
+    expect(caseView.nextAction.kind).toBe('correct_filing');
+    expect(caseView.nextAction.title).toMatch(/rejected/i);
+    expect(caseView.timeline.find((step) => step.id === 'filing')?.description).toMatch(/not accepted/i);
+    expect(caseView.verificationTasks.some((task) => task.topic === 'filing_correction')).toBe(true);
+    expect(caseView.verificationTasks.every((task) => task.owner === null)).toBe(true);
+  });
+
+  it('does not treat an upload alone as filing acceptance', () => {
+    const caseView = view({
+      report: {
+        status: 'delivered',
+        delivered_at: '2026-12-12T00:00:00Z',
+        filing_status: 'filed',
+        filed_at: '2026-12-20',
+        filing_method: 'online',
+      },
+      filingProof: { uploadRecorded: true, receiptUrl: 'rpt_1/other_00_receipt.jpg' },
+    });
+
+    expect(caseView.filing.accepted).toBe(false);
+    expect(caseView.filing.uploadRecorded).toBe(true);
+  });
+
+  it('blocks a Cook County closed-window deadline promise', () => {
+    const caseView = view({
+      report: {
+        status: 'delivered',
+        delivered_at: '2026-12-12T00:00:00Z',
+        filing_status: 'ready_to_file',
+      },
+      countyRule: countyFixture({ county_fips: '17031' }),
+      jurisdiction: {
+        countyFips: '17031',
+        township: 'Bloom',
+        forumId: 'cook_assessor_smartfile',
+        ownershipKind: 'individual',
+        sourceVerified: false,
+      },
+    });
+
+    expect(caseView.deadline?.date).toBeNull();
+    expect(caseView.deadline?.requiresVerification).toBe(true);
+    expect(caseView.deadline?.displayText).toMatch(/will not promise a current filing deadline/i);
+    expect(caseView.nextAction.kind).toBe('window_closed');
+    expect(caseView.nextAction.title).toMatch(/window closed/i);
+    expect(happensNextLabel(caseView.nextAction.kind)).toBe('No deadline promised');
+    expect(caseView.nextAction.description).not.toMatch(/confirm the current county deadline/i);
+    expect(caseView.verificationTasks.some((task) => task.topic === 'deadline')).toBe(true);
+  });
+
+  it('routes an entity Board of Review owner to counsel and withholds self-filing', () => {
+    const caseView = view({
+      report: {
+        status: 'delivered',
+        delivered_at: '2026-12-12T00:00:00Z',
+        filing_status: 'ready_to_file',
+      },
+      countyRule: countyFixture({ county_fips: '17031' }),
+      jurisdiction: {
+        countyFips: '17031',
+        township: 'Lake',
+        forumId: 'cook_board_individual_owner',
+        ownershipKind: 'entity',
+      },
+    });
+
+    expect(caseView.nextAction.kind).toBe('counsel_review');
+    expect(caseView.nextAction.title).toMatch(/counsel/i);
+    expect(happensNextLabel(caseView.nextAction.kind)).toBe('Qualified counsel review');
+    expect(caseView.nextAction.description).not.toMatch(/file in your own name/i);
+    expect(caseView.verificationTasks.some((task) => task.topic === 'filing_authority')).toBe(true);
   });
 });

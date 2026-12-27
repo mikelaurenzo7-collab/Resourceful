@@ -17,37 +17,51 @@ struct CaptureView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Brand.navyDeep.ignoresSafeArea()
+                Brand.paper.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Capture evidence for this case. Tax bills are stored as case photos labeled tax_bill. Checkout and tax-bill OCR stay on the web.")
+                        CaseKicker(text: "Evidence still needed")
+                        Text("Add the tax bill or property photos to this case file.")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(Brand.ink)
+                        Text("Checkout and tax-bill reading stay on the web. Photos stay labeled by source.")
                             .font(.footnote)
-                            .foregroundStyle(Brand.cream.opacity(0.75))
+                            .foregroundStyle(Brand.inkMuted)
 
-                        Picker("Photo type", selection: $kind) {
-                            ForEach(PhotoKind.allCases) { option in
-                                Text(option.title).tag(option)
+                        BrandCard {
+                            VStack(alignment: .leading, spacing: 10) {
+                                CaseKicker(text: "Photo type")
+                                Picker("Photo type", selection: $kind) {
+                                    ForEach(PhotoKind.allCases) { option in
+                                        Text(option.title).tag(option)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                                .tint(Brand.goldDark)
                             }
                         }
-                        .pickerStyle(.menu)
-                        .tint(Brand.gold)
 
                         if let preview {
                             Image(uiImage: preview)
                                 .resizable()
                                 .scaledToFit()
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        } else {
+                            BrandCard {
+                                Text("No photo selected yet. Use the camera or photo library.")
+                                    .foregroundStyle(Brand.inkMuted)
+                            }
                         }
 
-                        HStack {
+                        HStack(spacing: 12) {
                             Button("Camera") { pickerSource = .camera }
                             Button("Photo library") { pickerSource = .photoLibrary }
                         }
-                        .foregroundStyle(Brand.gold)
+                        .foregroundStyle(Brand.goldDark)
 
                         if let message {
                             Text(message)
-                                .foregroundStyle(Brand.cream)
+                                .foregroundStyle(Brand.ink)
                         }
 
                         BrandPrimaryButton(
@@ -61,7 +75,7 @@ struct CaptureView: View {
                     .padding(20)
                 }
             }
-            .navigationTitle("Capture")
+            .navigationTitle("Capture evidence")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -80,6 +94,10 @@ struct CaptureView: View {
     }
 
     private func upload() async {
+        if DesignPreview.isEnabled {
+            message = "Preview only. No photo was uploaded."
+            return
+        }
         guard let preview, let data = ImageExport.jpegData(from: preview) else {
             message = "Could not prepare that photo for upload."
             return

@@ -56,6 +56,58 @@ export default function SituationPage() {
       {/* Context questions for tax appeals */}
       {isTaxAppeal && (
         <div className="space-y-6 mb-10 animate-slide-up">
+          <div className="card-premium rounded-xl p-5" role="radiogroup" aria-label="Who owns this property?">
+            <p className="text-sm text-cream mb-3" id="ownership-kind-label">Who owns this property?</p>
+            <div className="flex flex-col gap-3 sm:flex-row" aria-labelledby="ownership-kind-label">
+              {[
+                { value: 'individual' as const, label: 'An individual owner' },
+                { value: 'entity' as const, label: 'An LLC, trust, or other entity' },
+                { value: 'unknown' as const, label: 'I am not sure' },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={state.ownershipKind === opt.value}
+                  onClick={() => updateState({ ownershipKind: opt.value })}
+                  className={`flex-1 rounded-lg px-4 py-2.5 text-sm border transition-all ${
+                    state.ownershipKind === opt.value
+                      ? 'border-gold/60 bg-gold/10 text-gold'
+                      : 'border-gold/10 text-cream/50 hover:border-gold/30'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {state.ownershipKind === 'entity' && (
+              <p className="text-xs text-cream/40 mt-2">
+                An entity owner at the Cook County Board of Review cannot use individual-owner self-filing. That case is routed for qualified counsel review.
+              </p>
+            )}
+            {state.ownershipKind === 'unknown' && (
+              <p className="text-xs text-cream/40 mt-2">
+                Ownership stays unverified. Resourceful will assign a verification task and will not guess the filing path.
+              </p>
+            )}
+          </div>
+
+          {/cook/i.test(state.address?.county ?? '') && (
+            <div className="card-premium rounded-xl p-5">
+              <label htmlFor="township" className="text-sm text-cream mb-3 block">Cook County township</label>
+              <input
+                id="township"
+                value={state.township}
+                onChange={(event) => updateState({ township: event.target.value })}
+                placeholder="Bloom, Lake, Oak Park…"
+                className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-sm text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none"
+              />
+              <p className="text-xs text-cream/40 mt-2">
+                Township windows are stored separately. A closed or unpublished window cannot support a deadline promise.
+              </p>
+            </div>
+          )}
+
           {/* Owner occupied */}
           <div className="card-premium rounded-xl p-5" role="radiogroup" aria-label="Do you live in this property?">
             <p className="text-sm text-cream mb-3" id="owner-occupied-label">Do you live in this property?</p>

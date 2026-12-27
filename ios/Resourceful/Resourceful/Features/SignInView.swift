@@ -14,36 +14,74 @@ struct SignInView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Resourceful")
+                            Text("RESOURCEFUL")
+                                .font(.caption.weight(.semibold))
+                                .tracking(1.6)
+                                .foregroundStyle(Brand.gold)
+                            Text("Open the case file")
                                 .font(.largeTitle.weight(.semibold))
                                 .foregroundStyle(Brand.cream)
-                            Text("Sign in to open your case file, capture evidence, and record filing proof.")
+                            Text("Sign in to see the next action, deadline, missing evidence, and what happens after filing.")
                                 .foregroundStyle(Brand.cream.opacity(0.75))
                         }
 
+                        VStack(alignment: .leading, spacing: 10) {
+                            previewRow("Where is my case", "One file from notice to decision")
+                            previewRow("Next action", "The exact step the case still needs")
+                            previewRow("Deadline", "Verified, or flagged until the county confirms it")
+                        }
+                        .padding(16)
+                        .background(Brand.navyLight)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
                         if !AppConfig.isAuthConfigured {
-                            BrandCard {
-                                Text("This build needs the Resourceful Supabase URL and anon key before sign-in can talk to the case API.")
-                                    .foregroundStyle(Brand.cream)
-                            }
+                            Text("This build needs the Resourceful Supabase URL and anon key before sign-in can talk to the case API.")
+                                .foregroundStyle(Brand.cream)
+                                .padding(16)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Brand.navyLight)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
 
-                        VStack(spacing: 12) {
-                            TextField("Email", text: $email)
-                                .textContentType(.username)
-                                .keyboardType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .padding()
-                                .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            SecureField("Password", text: $password)
-                                .textContentType(.password)
-                                .padding()
-                                .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Email")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Brand.cream)
+                            ZStack(alignment: .leading) {
+                                if email.isEmpty {
+                                    Text("you@example.com")
+                                        .foregroundStyle(Brand.cream.opacity(0.45))
+                                        .padding(.horizontal, 16)
+                                }
+                                TextField("", text: $email)
+                                    .textContentType(.username)
+                                    .keyboardType(.emailAddress)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .padding()
+                                    .foregroundStyle(Brand.cream)
+                                    .tint(Brand.gold)
+                            }
+                            .background(Brand.navyLight)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Text("Password")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Brand.cream)
+                            ZStack(alignment: .leading) {
+                                if password.isEmpty {
+                                    Text("Enter your password")
+                                        .foregroundStyle(Brand.cream.opacity(0.45))
+                                        .padding(.horizontal, 16)
+                                }
+                                SecureField("", text: $password)
+                                    .textContentType(.password)
+                                    .padding()
+                                    .foregroundStyle(Brand.cream)
+                                    .tint(Brand.gold)
+                            }
+                            .background(Brand.navyLight)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
-                        .foregroundStyle(Brand.cream)
 
                         if let error = authStore.lastError {
                             Text(error)
@@ -51,7 +89,7 @@ struct SignInView: View {
                         }
 
                         BrandPrimaryButton(
-                            title: "Sign in",
+                            title: "Sign in to the case file",
                             isBusy: isBusy,
                             isDisabled: email.isEmpty || password.isEmpty
                         ) {
@@ -62,7 +100,7 @@ struct SignInView: View {
                             }
                         }
 
-                        Text("Checkout stays on the web. This companion is for the daily case work after you have an account.")
+                        Text("Checkout stays on the web. Representation is not sold at instant checkout.")
                             .font(.footnote)
                             .foregroundStyle(Brand.cream.opacity(0.65))
                     }
@@ -78,6 +116,16 @@ struct SignInView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
+        }
+    }
+
+    private func previewRow(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Brand.gold)
+            Text(value)
+                .foregroundStyle(Brand.cream)
         }
     }
 }

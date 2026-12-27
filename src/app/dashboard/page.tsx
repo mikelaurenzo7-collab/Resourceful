@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import type { CountyRule, FormSubmission, Report } from '@/types/database';
@@ -11,21 +9,13 @@ import {
   buildCaseView,
   buildEvidenceGaps,
   filingProofFromFormSubmission,
-  isPreDeliveryStatus,
   toCaseCountyRuleInput,
   toCaseFormSubmissionInput,
   toCaseReportInput,
 } from '@/lib/cases';
 import DashboardAutoRefresh from '@/components/dashboard/DashboardAutoRefresh';
-import AppealJourney from '@/components/dashboard/AppealJourney';
-import OutcomeReporter from '@/components/dashboard/OutcomeReporter';
-import CaseAppHeader from '@/components/case/CaseAppHeader';
-import CaseBottomNav from '@/components/case/CaseBottomNav';
-import CaseLegalNotice from '@/components/case/CaseLegalNotice';
-import CaseTimeline from '@/components/case/CaseTimeline';
-import DeadlineCard from '@/components/case/DeadlineCard';
-import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
-import NextActionCard from '@/components/case/NextActionCard';
+import CaseDashboardView from '@/components/case/CaseDashboardView';
+import { isPreDeliveryStatus } from '@/lib/cases';
 
 export const metadata: Metadata = {
   title: 'Case file',
@@ -143,141 +133,77 @@ export default async function DashboardPage() {
         countyRule: toCaseCountyRuleInput(report.county_fips ? countyByFips.get(report.county_fips) : null),
         filingProof: filingProofFromFormSubmission(submission),
         formSubmission: toCaseFormSubmissionInput(submission),
+        jurisdiction: {
+          countyFips: report.county_fips,
+          countyName: report.county,
+          ownershipKind: 'unknown',
+          sourceVerified: false,
+        },
       }),
     };
   });
 
-  const current =
+  const currentEntry =
     caseViews.find(({ view }) => view.nextAction.kind !== 'none') ?? caseViews[0] ?? null;
-  const history = caseViews.filter(({ report }) => report.id !== current?.report.id);
-  const currentGaps = current
+  const history = caseViews
+    .filter(({ report }) => report.id !== currentEntry?.report.id)
+    .map(({ report, view }) => ({
+      id: report.id,
+      propertyAddress: report.property_address,
+      locationLine: [report.city, report.state].filter(Boolean).join(', '),
+      serviceLabel: getCustomerServiceLabel(report.service_type, report.desired_outcome),
+      createdAtLabel: formatDate(report.created_at),
+      view,
+    }));
+
+  const currentGaps = currentEntry
     ? buildEvidenceGaps({
-        caseView: current.view,
-        photosSkipped: current.report.photos_skipped,
-        photoCount: photoCountByReport.get(current.report.id) ?? 0,
-        hasTaxBill: current.report.has_tax_bill,
-        pipelineErrorLog: current.report.pipeline_error_log,
-        requiredDocuments: current.report.county_fips
-          ? countyByFips.get(current.report.county_fips)?.required_documents ?? null
+        caseView: currentEntry.view,
+        photosSkipped: currentEntry.report.photos_skipped,
+        photoCount: photoCountByReport.get(currentEntry.report.id) ?? 0,
+        hasTaxBill: currentEntry.report.has_tax_bill,
+        pipelineErrorLog: currentEntry.report.pipeline_error_log,
+        requiredDocuments: currentEntry.report.county_fips
+          ? countyByFips.get(currentEntry.report.county_fips)?.required_documents ?? null
           : null,
       })
     : [];
 
-  const daysSinceDelivery = current?.report.delivered_at
-    ? Math.max(0, Math.floor((Date.now() - new Date(current.report.delivered_at).getTime()) / 86_400_000))
+  const daysSinceDelivery = currentEntry?.report.delivered_at
+    ? Math.max(0, Math.floor((Date.now() - new Date(currentEntry.report.delivered_at).getTime()) / 86_400_000))
     : 0;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-pattern">
-      <DashboardAutoRefresh hasActiveReport={Boolean(current && isPreDeliveryStatus(current.report.status))} />
-      <div className="pointer-events-none absolute inset-0 bg-aurora opacity-30" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy-deep/75 via-navy-deep/90 to-navy-deep" />
-
-      <div className="relative z-10 pb-24 md:pb-10">
-        <CaseAppHeader userEmail={userEmail} userInitial={userInitial} />
-
-        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
-          <section>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/65">Current case</p>
-            <h1 className="mt-2 font-display text-3xl text-cream">What needs to happen next.</h1>
-            <p className="mt-2 max-w-2xl text-sm text-cream/50">
-              Deadline, next action, and evidence gaps stay on this screen so the case can move from notice to filing proof.
-            </p>
-          </section>
-
-          {reportsError && (
-            <section className="rounded-xl border border-red-400/20 bg-red-500/[0.05] p-5 text-sm text-red-200">
-              Cases could not be loaded completely. Refresh the page or contact support if the issue continues.
-            </section>
-          )}
-
-          {!current ? (
-            <section className="card-premium rounded-2xl p-8 text-center">
-              <h2 className="font-display text-2xl text-cream">Open a case from the assessment notice.</h2>
-              <p className="mx-auto mt-3 max-w-xl text-cream/45">
-                Start with the property, gather evidence, and keep the filing deadline in view.
-              </p>
-              <Link href="/start" className="mt-6 inline-flex rounded-lg px-6 py-3 font-semibold btn-premium-glow">
-                Start a case
-              </Link>
-            </section>
-          ) : (
-            <>
-              <section className="rounded-2xl border border-gold/10 bg-navy-light/25 p-5">
-                <p className="text-sm font-medium text-cream">{current.report.property_address}</p>
-                <p className="mt-1 text-xs text-cream/40">
-                  {[current.report.city, current.report.state].filter(Boolean).join(', ')}
-                  {' · '}
-                  {getCustomerServiceLabel(current.report.service_type, current.report.desired_outcome)}
-                </p>
-                <p className="mt-3 text-xs text-cream/40">{current.view.workfileLabel}</p>
-              </section>
-
-              <NextActionCard action={current.view.nextAction} />
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <DeadlineCard deadline={current.view.deadline} />
-                <EvidenceGapsCard gaps={currentGaps} />
-              </div>
-
-              <CaseTimeline steps={current.view.timeline} />
-
-              {current.report.status === 'delivered' && current.report.service_type === 'tax_appeal' && (
-                <AppealJourney
-                  reportId={current.report.id}
-                  filingStatus={current.report.filing_status}
-                  filedAt={current.report.filed_at}
-                  filingMethod={current.report.filing_method}
-                  appealOutcome={current.report.appeal_outcome}
-                  outcomeReportedAt={current.report.outcome_reported_at}
-                  deliveredAt={current.report.delivered_at}
-                  daysSinceDelivery={daysSinceDelivery}
-                  confirmationNumber={current.view.filing.confirmationNumber}
-                  trackingNumber={current.view.filing.trackingNumber}
-                  receiptRecorded={current.view.filing.receiptRecorded}
-                  provenFiled={current.view.filing.provenFiled}
-                />
-              )}
-
-              {current.report.status === 'delivered' && current.report.service_type === 'tax_appeal' && (
-                <OutcomeReporter
-                  reportId={current.report.id}
-                  currentOutcome={current.report.appeal_outcome}
-                  assessedValue={null}
-                />
-              )}
-
-              <CaseLegalNotice />
-            </>
-          )}
-
-          {history.length > 0 && (
-            <section className="space-y-3">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold/60">History</p>
-                <h2 className="mt-1 font-display text-2xl text-cream">Earlier cases</h2>
-              </div>
-              {history.map(({ report, view }) => (
-                <Link
-                  key={report.id}
-                  href={`/report/${report.id}`}
-                  className="block rounded-xl border border-gold/[0.08] bg-navy-light/25 p-4 hover:border-gold/20"
-                >
-                  <p className="font-medium text-cream">{report.property_address}</p>
-                  <p className="mt-1 text-xs text-cream/40">
-                    {getCustomerServiceLabel(report.service_type, report.desired_outcome)} · {formatDate(report.created_at)}
-                  </p>
-                  <p className="mt-2 text-sm text-cream/60">{view.nextAction.title}</p>
-                </Link>
-              ))}
-            </section>
-          )}
-        </main>
-      </div>
-
-      <Suspense fallback={null}>
-        <CaseBottomNav caseId={current?.report.id ?? null} />
-      </Suspense>
-    </div>
+    <>
+      <DashboardAutoRefresh hasActiveReport={Boolean(currentEntry && isPreDeliveryStatus(currentEntry.report.status))} />
+      <CaseDashboardView
+        userEmail={userEmail}
+        userInitial={userInitial}
+        reportsError={Boolean(reportsError)}
+        current={
+          currentEntry
+            ? {
+                id: currentEntry.report.id,
+                propertyAddress: currentEntry.report.property_address,
+                locationLine: [currentEntry.report.city, currentEntry.report.state].filter(Boolean).join(', '),
+                serviceLabel: getCustomerServiceLabel(currentEntry.report.service_type, currentEntry.report.desired_outcome),
+                createdAtLabel: formatDate(currentEntry.report.created_at),
+                view: currentEntry.view,
+                gaps: currentGaps,
+                deliveredTaxAppeal:
+                  currentEntry.report.status === 'delivered' && currentEntry.report.service_type === 'tax_appeal',
+                daysSinceDelivery,
+                filingStatus: currentEntry.report.filing_status,
+                filedAt: currentEntry.report.filed_at,
+                filingMethod: currentEntry.report.filing_method,
+                appealOutcome: currentEntry.report.appeal_outcome,
+                outcomeReportedAt: currentEntry.report.outcome_reported_at,
+                deliveredAt: currentEntry.report.delivered_at,
+              }
+            : null
+        }
+        history={history}
+      />
+    </>
   );
 }

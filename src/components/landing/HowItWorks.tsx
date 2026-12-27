@@ -61,13 +61,13 @@ export default function HowItWorks() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24" aria-labelledby="how-it-works-heading">
       <div className="text-center mb-14">
-        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase">
+        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
           Case Lifecycle
         </span>
         <h2 id="how-it-works-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
           From the assessment notice to a recorded decision
         </h2>
-        <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-4 text-cream/60 max-w-2xl mx-auto leading-relaxed">
           Resourceful is designed to move the case forward without blurring the line between analysis, filing assistance, legal representation, and regulated appraisal work.
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function HowItWorks() {
               <div className="flex items-center justify-center w-14 h-14 rounded-2xl border border-gold/20 bg-gold/[0.06] text-gold/80 transition-all duration-300 group-hover:border-gold/40 group-hover:bg-gold/[0.1]">
                 {step.icon}
               </div>
-              <span className="font-display text-5xl text-cream/[0.06] select-none">{step.number}</span>
+              <span className="font-display text-5xl text-cream/40 select-none" aria-hidden="true">{step.number}</span>
             </div>
 
             <h3 className="font-display text-lg text-cream mb-2">{step.title}</h3>

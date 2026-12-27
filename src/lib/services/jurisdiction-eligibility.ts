@@ -1,3 +1,7 @@
+import {
+  COOK_COUNTY_FIPS,
+  evaluateCookForumCheckout,
+} from '@/lib/jurisdiction/cook-county-forums';
 import { getCountyByFips } from '@/lib/repository/county-rules';
 import { geocodeAddress } from '@/lib/services/azure-maps';
 import type { CountyRule, ServiceType } from '@/types/database';
@@ -155,6 +159,16 @@ export function evaluateTaxAppealJurisdiction(
   const state = normalizeState(input.state);
   const now = input.now ?? new Date();
 
+  if (countyFips === COOK_COUNTY_FIPS) {
+    const cookCheckout = evaluateCookForumCheckout(now);
+    return {
+      allowed: false,
+      code: cookCheckout.code,
+      message: cookCheckout.message,
+      retryable: cookCheckout.retryable,
+    };
+  }
+
   if (!rule) {
     return {
       allowed: false,
@@ -231,13 +245,14 @@ export function evaluateTaxAppealJurisdiction(
   const filingDeadline = currentFilingDeadline(rule, now);
   const hasFilingChannel = hasVerifiedFilingChannel(rule);
   const hasEvidenceRequirements = hasVerifiedEvidenceRequirements(rule);
+  const hasVerifiedForm = hasText(rule.appeal_form_name) || hasText(rule.form_download_url);
 
-  if (!filingAuthority || !filingDeadline || !hasFilingChannel || !hasEvidenceRequirements) {
+  if (!filingAuthority || !filingDeadline || !hasFilingChannel || !hasEvidenceRequirements || !hasVerifiedForm) {
     return {
       allowed: false,
       code: 'JURISDICTION_RULES_INCOMPLETE',
       message:
-        'Resourceful has not completed the filing authority, current deadline, filing channel, and evidence-requirement record for this county. No payment was collected.',
+        'Resourceful has not completed the filing authority, current deadline, filing channel, form, and evidence-requirement record for this county. No payment was collected.',
       retryable: true,
     };
   }

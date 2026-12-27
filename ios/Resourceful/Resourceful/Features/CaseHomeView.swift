@@ -13,18 +13,19 @@ struct CaseHomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Brand.navyDeep.ignoresSafeArea()
+                Brand.paper.ignoresSafeArea()
                 content
             }
-            .navigationTitle("Cases")
+            .navigationTitle("Case file")
+            .toolbarBackground(Brand.paperRaised, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Sign out") { authStore.signOut() }
-                        .foregroundStyle(Brand.gold)
+                        .foregroundStyle(Brand.goldDark)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Settings") { showSettings = true }
-                        .foregroundStyle(Brand.gold)
+                        .foregroundStyle(Brand.goldDark)
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -43,21 +44,22 @@ struct CaseHomeView: View {
         } else if let errorMessage, cases.isEmpty {
             VStack(spacing: 12) {
                 Text(errorMessage)
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
                     .multilineTextAlignment(.center)
                 Button("Try again") {
                     Task { await load() }
                 }
-                .foregroundStyle(Brand.gold)
+                .foregroundStyle(Brand.goldDark)
             }
             .padding()
         } else if cases.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("No cases yet")
+                CaseKicker(text: "No case yet")
+                Text("Open a case on the web")
                     .font(.title2.weight(.semibold))
-                    .foregroundStyle(Brand.cream)
-                Text("Start a case and finish checkout on the web. This app opens the case file after the account exists.")
-                    .foregroundStyle(Brand.cream.opacity(0.75))
+                    .foregroundStyle(Brand.ink)
+                Text("Finish checkout on the web. This app opens the case file after the account exists.")
+                    .foregroundStyle(Brand.inkMuted)
             }
             .padding(24)
         } else {
@@ -82,14 +84,15 @@ struct CaseHomeView: View {
 
     private func featuredCard(_ detail: CaseDetail) -> some View {
         BrandCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Current case")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.gold)
+            VStack(alignment: .leading, spacing: 12) {
+                CaseKicker(text: "Current case")
                 Text(detail.propertyAddress)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
+                statusLine("Where", detail.propertyAddress)
+                statusLine("Next action", detail.nextAction.title)
                 DeadlineRow(deadline: detail.deadline)
+                statusLine("Evidence", detail.hasTaxBill ? "Tax bill on file" : "Tax bill not recorded")
                 NextActionRow(action: detail.nextAction)
             }
         }
@@ -100,24 +103,38 @@ struct CaseHomeView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(summary.propertyAddress)
                     .font(.headline)
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
                 if !summary.locationLine.isEmpty {
                     Text(summary.locationLine)
                         .font(.subheadline)
-                        .foregroundStyle(Brand.cream.opacity(0.7))
+                        .foregroundStyle(Brand.inkMuted)
                 }
                 Text(summary.nextAction.title)
-                    .foregroundStyle(Brand.gold)
+                    .foregroundStyle(Brand.goldDark)
                 Text(summary.filedWithProof ? "Filing proof on record" : "Not filed with proof")
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.7))
+                    .foregroundStyle(Brand.inkMuted)
             }
+        }
+    }
+
+    private func statusLine(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            CaseKicker(text: label)
+            Text(value)
+                .foregroundStyle(Brand.ink)
         }
     }
 
     private func load() async {
         isLoading = true
         errorMessage = nil
+        if DesignPreview.isEnabled {
+            cases = [DesignPreview.summary]
+            featured = DesignPreview.detail
+            isLoading = false
+            return
+        }
         do {
             _ = try await api.fetchSession()
             let listed = try await api.listCases()
@@ -139,19 +156,17 @@ struct DeadlineRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Deadline")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Brand.gold)
+            CaseKicker(text: "Deadline")
             Text(deadline.displayDate)
-                .foregroundStyle(Brand.cream)
+                .foregroundStyle(Brand.ink)
             if deadline.isUnverified {
                 Text("The county deadline is unverified. Do not assume a due date.")
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.7))
+                    .foregroundStyle(Brand.inkMuted)
             } else if let rule = deadline.rule, !rule.isEmpty {
                 Text(rule)
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.7))
+                    .foregroundStyle(Brand.inkMuted)
             }
         }
     }
@@ -162,15 +177,13 @@ struct NextActionRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Next action")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Brand.gold)
+            CaseKicker(text: "Next action")
             Text(action.title)
                 .font(.headline)
-                .foregroundStyle(Brand.cream)
+                .foregroundStyle(Brand.ink)
             Text(action.description)
                 .font(.subheadline)
-                .foregroundStyle(Brand.cream.opacity(0.75))
+                .foregroundStyle(Brand.inkMuted)
         }
     }
 }
