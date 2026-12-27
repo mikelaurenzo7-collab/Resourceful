@@ -5,7 +5,7 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  title: 'Your Report | Resourceful',
+  title: 'Case workspace | Resourceful',
 };
 
 export default function ReportLayout({

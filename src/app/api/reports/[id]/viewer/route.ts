@@ -38,7 +38,7 @@ export async function GET(
   // Fetch report
   const { data: reportData, error: reportError } = await supabase
     .from('reports')
-    .select('id, status, user_id, client_email, property_address, city, state, county_fips, county, service_type, review_tier, property_type, report_pdf_storage_path, delivered_at, outcome_reported_at, appeal_outcome, case_strength_score, case_value_at_stake')
+    .select('id, status, user_id, client_email, property_address, city, state, county_fips, county, service_type, review_tier, property_type, report_pdf_storage_path, delivered_at, outcome_reported_at, appeal_outcome, case_strength_score, case_value_at_stake, desired_outcome, pipeline_last_completed_stage, pipeline_error_log, photos_skipped, created_at, pipeline_started_at, pipeline_completed_at, approved_at, filing_status, filed_at, filing_method, actual_savings_cents, has_tax_bill')
     .eq('id', reportId)
     .single();
 
@@ -67,6 +67,19 @@ export async function GET(
     appeal_outcome: string | null;
     case_strength_score: number | null;
     case_value_at_stake: number | null;
+    desired_outcome: string | null;
+    pipeline_last_completed_stage: string | null;
+    pipeline_error_log: Record<string, unknown> | null;
+    photos_skipped: boolean;
+    created_at: string;
+    pipeline_started_at: string | null;
+    pipeline_completed_at: string | null;
+    approved_at: string | null;
+    filing_status: string;
+    filed_at: string | null;
+    filing_method: string | null;
+    actual_savings_cents: number | null;
+    has_tax_bill: boolean;
   };
   const report = reportData as unknown as ReportViewerRow;
 
@@ -92,18 +105,38 @@ export async function GET(
   // Only show reports that have been delivered or are in the delivery pipeline
   if (!['delivered', 'approved', 'pending_approval', 'delivering'].includes(report.status)) {
     const statusMessages: Record<string, string> = {
-      intake:        "Your report is being prepared. We'll email you when it's ready.",
-      paid:          'Payment confirmed. Your report is being generated now.',
+      intake:        'Finish opening this case so evidence collection can start.',
+      paid:          'Payment confirmed. Evidence collection is starting.',
       data_pull:     'Collecting property records, comparable sales, and assessment data.',
-      photo_pending: 'Your photos are being analyzed for condition assessment and documentation.',
-      processing:    'Our team is building your report with comparable sales and market analysis.',
-      failed:        'We ran into an issue generating your report. Our team has been notified and will reach out shortly.',
-      rejected:      'This report was not approved for delivery. Please contact support.',
+      photo_pending: 'Property photos are being organized into condition evidence.',
+      processing:    'The valuation workfile and filing guidance are being prepared.',
+      failed:        'This case hit a processing issue. The team has been notified.',
+      rejected:      'Quality review identified items that must be corrected before delivery.',
     };
     return NextResponse.json({
       status: report.status,
       ready: false,
-      message: statusMessages[report.status] ?? 'Your report is being generated and reviewed by our team.',
+      reportId: report.id,
+      propertyAddress: [report.property_address, report.city, report.state].filter(Boolean).join(', '),
+      serviceType: report.service_type,
+      desiredOutcome: report.desired_outcome,
+      photosSkipped: report.photos_skipped,
+      hasTaxBill: report.has_tax_bill,
+      createdAt: report.created_at,
+      pipelineLastCompletedStage: report.pipeline_last_completed_stage,
+      pipelineErrorLog: report.pipeline_error_log,
+      pipelineStartedAt: report.pipeline_started_at,
+      pipelineCompletedAt: report.pipeline_completed_at,
+      approvedAt: report.approved_at,
+      filingStatus: report.filing_status,
+      filedAt: report.filed_at,
+      filingMethod: report.filing_method,
+      appealOutcome: report.appeal_outcome,
+      outcomeReportedAt: report.outcome_reported_at,
+      actualSavingsCents: report.actual_savings_cents,
+      reviewTier: report.review_tier ?? 'auto',
+      deliveredAt: report.delivered_at,
+      message: statusMessages[report.status] ?? 'The case workfile is being prepared and reviewed.',
     });
   }
 
@@ -112,9 +145,9 @@ export async function GET(
     supabase.from('property_data').select('assessed_value, concluded_value, building_sqft_gross, photo_defect_count, photo_defect_count_significant, photo_impact_dollars, photo_impact_pct, valuation_method').eq('report_id', reportId).single(),
     supabase.from('report_narratives').select('section_name, content').eq('report_id', reportId),
     report.county_fips
-      ? supabase.from('county_rules').select('county_name, state_name, appeal_board_name, appeal_board_address, appeal_board_phone, accepts_online_filing, portal_url, accepts_email_filing, filing_email, requires_mail_filing, appeal_deadline_rule, next_appeal_deadline, current_tax_year, assessment_cycle, appeal_form_name, form_download_url, filing_fee_cents, filing_fee_notes, required_documents, filing_steps, hearing_typically_required, hearing_format, hearing_duration_minutes, virtual_hearing_available, virtual_hearing_platform, informal_review_available, informal_review_notes, typical_resolution_weeks_min, typical_resolution_weeks_max, further_appeal_body, pro_se_tips, assessment_ratio_residential, assessment_ratio_commercial, assessment_ratio_industrial').eq('county_fips', report.county_fips).single()
+      ? supabase.from('county_rules').select('county_name, state_name, appeal_board_name, appeal_board_address, appeal_board_phone, accepts_online_filing, portal_url, accepts_email_filing, filing_email, requires_mail_filing, appeal_deadline_rule, next_appeal_deadline, current_tax_year, assessment_cycle, appeal_form_name, form_download_url, filing_fee_cents, filing_fee_notes, required_documents, filing_steps, hearing_typically_required, hearing_format, hearing_duration_minutes, virtual_hearing_available, virtual_hearing_platform, informal_review_available, informal_review_notes, typical_resolution_weeks_min, typical_resolution_weeks_max, further_appeal_body, pro_se_tips, assessment_ratio_residential, assessment_ratio_commercial, assessment_ratio_industrial, appeal_window_end_month, appeal_window_end_day, authorized_rep_allowed').eq('county_fips', report.county_fips).single()
       : report.county && report.state
-        ? supabase.from('county_rules').select('county_name, state_name, appeal_board_name, appeal_board_address, appeal_board_phone, accepts_online_filing, portal_url, accepts_email_filing, filing_email, requires_mail_filing, appeal_deadline_rule, next_appeal_deadline, current_tax_year, assessment_cycle, appeal_form_name, form_download_url, filing_fee_cents, filing_fee_notes, required_documents, filing_steps, hearing_typically_required, hearing_format, hearing_duration_minutes, virtual_hearing_available, virtual_hearing_platform, informal_review_available, informal_review_notes, typical_resolution_weeks_min, typical_resolution_weeks_max, further_appeal_body, pro_se_tips, assessment_ratio_residential, assessment_ratio_commercial, assessment_ratio_industrial').eq('county_name', report.county).eq('state_abbreviation', report.state).single()
+        ? supabase.from('county_rules').select('county_name, state_name, appeal_board_name, appeal_board_address, appeal_board_phone, accepts_online_filing, portal_url, accepts_email_filing, filing_email, requires_mail_filing, appeal_deadline_rule, next_appeal_deadline, current_tax_year, assessment_cycle, appeal_form_name, form_download_url, filing_fee_cents, filing_fee_notes, required_documents, filing_steps, hearing_typically_required, hearing_format, hearing_duration_minutes, virtual_hearing_available, virtual_hearing_platform, informal_review_available, informal_review_notes, typical_resolution_weeks_min, typical_resolution_weeks_max, further_appeal_body, pro_se_tips, assessment_ratio_residential, assessment_ratio_commercial, assessment_ratio_industrial, appeal_window_end_month, appeal_window_end_day, authorized_rep_allowed').eq('county_name', report.county).eq('state_abbreviation', report.state).single()
         : Promise.resolve({ data: null, error: null }),
     supabase.from('comparable_sales')
       .select('address, sale_price, sale_date, building_sqft, adjusted_price_per_sqft, distance_miles, net_adjustment_pct, is_distressed_sale, is_weak_comparable')
@@ -122,6 +155,14 @@ export async function GET(
       .order('distance_miles', { ascending: true }),
     supabase.from('photos').select('id').eq('report_id', reportId),
   ]);
+
+  const { data: submissionRow } = await supabase
+    .from('form_submissions')
+    .select('confirmation_number, submitted_at, submission_status, notes, prefill_data')
+    .eq('report_id', reportId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   const propertyData = propertyResult.data as PropertyData | null;
   const narrativeRows = (narrativesResult.data ?? []) as { section_name: string; content: string }[];
@@ -209,6 +250,28 @@ export async function GET(
     reportId: report.id,
     propertyAddress: [report.property_address, report.city, report.state].filter(Boolean).join(', '),
     serviceType: report.service_type,
+    desiredOutcome: report.desired_outcome,
+    photosSkipped: report.photos_skipped,
+    hasTaxBill: report.has_tax_bill,
+    createdAt: report.created_at,
+    pipelineLastCompletedStage: report.pipeline_last_completed_stage,
+    pipelineErrorLog: report.pipeline_error_log,
+    pipelineStartedAt: report.pipeline_started_at,
+    pipelineCompletedAt: report.pipeline_completed_at,
+    approvedAt: report.approved_at,
+    filingStatus: report.filing_status,
+    filedAt: report.filed_at,
+    filingMethod: report.filing_method,
+    actualSavingsCents: report.actual_savings_cents,
+    formSubmission: submissionRow
+      ? {
+          confirmationNumber: submissionRow.confirmation_number,
+          submittedAt: submissionRow.submitted_at,
+          submissionStatus: submissionRow.submission_status,
+          notes: submissionRow.notes,
+          prefillData: submissionRow.prefill_data,
+        }
+      : null,
     reviewTier: report.review_tier ?? 'auto',
     assessedValue,
     concludedValue,
@@ -270,6 +333,9 @@ export async function GET(
       requiredDocuments: countyRule.required_documents,
       filingSteps: countyRule.filing_steps,
       hearingTypicallyRequired: countyRule.hearing_typically_required,
+      appealWindowEndMonth: countyRule.appeal_window_end_month,
+      appealWindowEndDay: countyRule.appeal_window_end_day,
+      authorizedRepAllowed: countyRule.authorized_rep_allowed,
       hearingFormat: countyRule.hearing_format,
       hearingDurationMinutes: countyRule.hearing_duration_minutes,
       virtualHearingAvailable: countyRule.virtual_hearing_available,
