@@ -43,22 +43,45 @@ struct SignInView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
 
-                        VStack(spacing: 12) {
-                            TextField("Email", text: $email)
-                                .textContentType(.username)
-                                .keyboardType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .padding()
-                                .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            SecureField("Password", text: $password)
-                                .textContentType(.password)
-                                .padding()
-                                .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Email")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Brand.cream)
+                            ZStack(alignment: .leading) {
+                                if email.isEmpty {
+                                    Text("you@example.com")
+                                        .foregroundStyle(Brand.cream.opacity(0.45))
+                                        .padding(.horizontal, 16)
+                                }
+                                TextField("", text: $email)
+                                    .textContentType(.username)
+                                    .keyboardType(.emailAddress)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .padding()
+                                    .foregroundStyle(Brand.cream)
+                                    .tint(Brand.gold)
+                            }
+                            .background(Brand.navyLight)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Text("Password")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Brand.cream)
+                            ZStack(alignment: .leading) {
+                                if password.isEmpty {
+                                    Text("Enter your password")
+                                        .foregroundStyle(Brand.cream.opacity(0.45))
+                                        .padding(.horizontal, 16)
+                                }
+                                SecureField("", text: $password)
+                                    .textContentType(.password)
+                                    .padding()
+                                    .foregroundStyle(Brand.cream)
+                                    .tint(Brand.gold)
+                            }
+                            .background(Brand.navyLight)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
-                        .foregroundStyle(Brand.cream)
 
                         if let error = authStore.lastError {
                             Text(error)

@@ -24,6 +24,7 @@ import {
 } from '@/lib/cases';
 import type { CaseReportInput } from '@/lib/cases';
 import type { ReportStatus, ServiceType } from '@/types/database';
+import { formatCalendarDate } from '@/lib/utils/calendar-date';
 
 const CASE_TABS = ['overview', 'evidence', 'workfile', 'file', 'hearing', 'decision'] as const;
 type CaseTab = (typeof CASE_TABS)[number];
@@ -338,7 +339,7 @@ function CaseWorkspaceInner() {
             nextAction={caseView.nextAction.title}
             deadline={
               caseView.deadline?.date
-                ? new Date(caseView.deadline.date).toLocaleDateString('en-US', {
+                ? formatCalendarDate(caseView.deadline.date, {
                     month: 'short',
                     day: 'numeric',
                   })
@@ -355,14 +356,14 @@ function CaseWorkspaceInner() {
           />
         </div>
 
-        <div className="mt-6 flex gap-1 overflow-x-auto rounded-md border border-paper-rule bg-paper p-1" role="tablist" aria-label="Case sections">
+        <div className="mt-6 grid grid-cols-3 gap-1 rounded-md border border-paper-rule bg-paper-raised p-1 sm:flex sm:flex-wrap" role="tablist" aria-label="Case sections">
           {visibleTabs.map((tab) => (
             <button
               key={tab}
               role="tab"
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
+              className={`rounded-md px-2 py-2 text-sm font-medium sm:px-3 ${
                 activeTab === tab ? 'bg-gold/20 text-gold-dark' : 'text-ink-muted hover:text-ink'
               }`}
             >

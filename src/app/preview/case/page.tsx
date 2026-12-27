@@ -12,6 +12,7 @@ import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
 import { isDesignPreviewEnabled } from '@/lib/design-preview/enabled';
 import { buildDesignPreviewCase } from '@/lib/design-preview/fixture';
+import { formatCalendarDate } from '@/lib/utils/calendar-date';
 
 export const metadata: Metadata = {
   title: 'Preview case workspace',
@@ -61,18 +62,18 @@ export default function PreviewCasePage() {
           nextAction={preview.view.nextAction.title}
           deadline={
             preview.view.deadline?.date
-              ? new Date(preview.view.deadline.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+              ? formatCalendarDate(preview.view.deadline.date, { month: 'short', day: 'numeric' })
               : 'Verify with county'
           }
           evidence={required > 0 ? `${required} required` : preview.gaps.length > 0 ? `${preview.gaps.length} open` : 'None outstanding'}
           happensNext={preview.view.nextAction.description}
         />
 
-        <div className="flex gap-1 overflow-x-auto rounded-md border border-paper-rule bg-paper-raised p-1" role="tablist" aria-label="Case sections">
+        <div className="grid grid-cols-3 gap-1 rounded-md border border-paper-rule bg-paper-raised p-1 sm:flex sm:flex-wrap" role="tablist" aria-label="Case sections">
           {['Overview', 'Evidence', 'Workfile', 'File', 'Hearing', 'Decision'].map((tab, index) => (
             <span
               key={tab}
-              className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
+              className={`rounded-md px-2 py-2 text-center text-sm font-medium sm:px-3 ${
                 index === 0 ? 'bg-gold/20 text-gold-dark' : 'text-ink-muted'
               }`}
             >

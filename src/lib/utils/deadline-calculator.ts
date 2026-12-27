@@ -5,6 +5,7 @@
 // Used by the filing guide to generate urgency messaging and countdowns.
 
 import type { CountyRule } from '@/types/database';
+import { parseCalendarDate } from '@/lib/utils/calendar-date';
 
 export interface DeadlineInfo {
   deadline: string | null;       // ISO date string (YYYY-MM-DD)
@@ -46,7 +47,7 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
 
   // Strategy 1: Exact deadline date
   if (countyRule.next_appeal_deadline) {
-    const deadline = new Date(countyRule.next_appeal_deadline);
+    const deadline = parseCalendarDate(countyRule.next_appeal_deadline);
     deadline.setHours(0, 0, 0, 0);
     const daysRemaining = Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 

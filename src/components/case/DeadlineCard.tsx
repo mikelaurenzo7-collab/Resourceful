@@ -1,4 +1,5 @@
 import type { CaseDeadline } from '@/lib/cases';
+import { formatCalendarDate } from '@/lib/utils/calendar-date';
 
 const CONFIDENCE_LABEL: Record<CaseDeadline['confidence'], string> = {
   high: 'High confidence',
@@ -25,11 +26,7 @@ export default function DeadlineCard({ deadline }: { deadline: CaseDeadline | nu
       <p className="rf-kicker">Deadline</p>
       <p className="mt-2 font-display text-2xl text-ink">
         {deadline.date
-          ? new Date(deadline.date).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })
+          ? formatCalendarDate(deadline.date)
           : 'Verify with the county'}
       </p>
       <p className="mt-2 text-sm text-ink-muted">{deadline.displayText}</p>

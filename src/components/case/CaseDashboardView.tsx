@@ -12,6 +12,7 @@ import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
 import type { CaseView } from '@/lib/cases';
 import type { EvidenceGap } from '@/lib/cases/evidence-gaps';
+import { formatCalendarDate } from '@/lib/utils/calendar-date';
 
 export interface DashboardCaseCard {
   id: string;
@@ -33,10 +34,7 @@ interface CaseDashboardViewProps {
 
 function deadlineLabel(view: CaseView): string {
   if (!view.deadline?.date) return 'Verify with county';
-  return new Date(view.deadline.date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  });
+  return formatCalendarDate(view.deadline.date, { month: 'short', day: 'numeric' });
 }
 
 function evidenceLabel(gaps: EvidenceGap[]): string {
