@@ -8,6 +8,7 @@
 //   logger.error({ err, reportId }, 'Stage failed');
 
 import pino from 'pino';
+import { maskPiiValue } from '@/lib/utils/pii';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
@@ -34,11 +35,29 @@ const REDACT_PATHS = [
   'req.headers.cookie',
   'request.headers.authorization',
   'request.headers.cookie',
+  '*.email',
+  '*.client_email',
+  '*.clientEmail',
+  '*.phone',
+  '*.full_name',
+  '*.client_name',
+  '*.property_address',
+  '*.address',
+  'email',
+  'client_email',
+  'phone',
+  'property_address',
 ];
 
 export const logger = pino({
   level: isTest ? 'silent' : (process.env.LOG_LEVEL ?? (isProduction ? 'info' : 'debug')),
   redact: { paths: REDACT_PATHS, censor: '[REDACTED]' },
+  hooks: {
+    logMethod(args, method) {
+      const masked = args.map((arg) => maskPiiValue(arg));
+      return method.apply(this, masked as Parameters<typeof method>);
+    },
+  },
   ...(isProduction
     ? {
         // JSON output for production (Vercel, Datadog, etc.)

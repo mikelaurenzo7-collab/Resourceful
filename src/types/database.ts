@@ -151,6 +151,7 @@ export type Report = {
   email_delivery_preference: boolean;
   outcome_followup_sent_at: string | null;
   outcome_followup_token: string | null;
+  outcome_followup_claimed_at: string | null;
   // Abandoned cart recovery (migration 021)
   recovery_email_sent_at: string | null;
   // Notification tracking (migration 022)
@@ -681,6 +682,7 @@ export type ReportInsert = Omit<Report,
   | 'email_delivery_preference'
   | 'outcome_followup_sent_at'
   | 'outcome_followup_token'
+  | 'outcome_followup_claimed_at'
   | 'recovery_email_sent_at'
   | 'notification_sent_at'
   | 'owner_occupied'
@@ -891,6 +893,90 @@ export type Database = {
         };
         Insert: Record<string, unknown>;
         Update: Record<string, unknown>;
+        Relationships: [];
+      };
+      calibration_entries: {
+        Row: {
+          id: string;
+          property_address: string | null;
+          city: string | null;
+          state: string | null;
+          county: string | null;
+          county_fips: string | null;
+          property_type: PropertyType;
+          building_sqft: number | null;
+          lot_size_sqft: number | null;
+          year_built: number | null;
+          system_concluded_value: number;
+          comp_count: number | null;
+          median_adjusted_psf: number | null;
+          actual_appraised_value: number | null;
+          variance_dollars: number | null;
+          variance_pct: number | null;
+          avg_adj_size: number | null;
+          avg_adj_condition: number | null;
+          avg_adj_market_trends: number | null;
+          avg_adj_land_ratio: number | null;
+          avg_net_adjustment: number | null;
+          actual_building_sqft: number | null;
+          actual_lot_sqft: number | null;
+          attom_building_sqft: number | null;
+          attom_lot_sqft: number | null;
+          sqft_variance_pct: number | null;
+          source_report_id: string | null;
+          status: string;
+          notes: string | null;
+          submitted_by: string | null;
+          created_at: string;
+          completed_at: string | null;
+          assessed_value: number | null;
+          actual_outcome: string | null;
+          photo_count: number | null;
+          photo_defect_count: number | null;
+          case_strength_score: number | null;
+        };
+        Insert: Record<string, unknown>;
+        Update: Record<string, unknown>;
+        Relationships: [];
+      };
+      calibration_params: {
+        Row: {
+          id: string;
+          property_type: PropertyType;
+          county_fips: string | null;
+          size_multiplier: number;
+          condition_multiplier: number;
+          market_trend_multiplier: number;
+          land_ratio_multiplier: number;
+          value_bias_pct: number;
+          sqft_correction_factor: number;
+          sqft_sample_size: number;
+          sample_size: number;
+          mean_absolute_error_pct: number | null;
+          median_error_pct: number | null;
+          last_computed_at: string;
+          created_at: string;
+        };
+        Insert: Record<string, unknown>;
+        Update: Record<string, unknown>;
+        Relationships: [];
+      };
+      rate_limit_entries: {
+        Row: {
+          key: string;
+          count: number;
+          expires_at: string;
+        };
+        Insert: {
+          key: string;
+          count?: number;
+          expires_at: string;
+        };
+        Update: Partial<{
+          key: string;
+          count: number;
+          expires_at: string;
+        }>;
         Relationships: [];
       };
       admin_users: { Row: AdminUser; Insert: AdminUserInsert; Update: Partial<AdminUser>; Relationships: [] };

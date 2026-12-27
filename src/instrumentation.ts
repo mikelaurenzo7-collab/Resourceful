@@ -3,7 +3,7 @@
 // and Sentry initialization (server + edge runtimes).
 // https://nextjs.org/docs/app/building-your-application/optimizing/instrumentation
 
-import { maskEmails } from '@/lib/utils/pii';
+import { maskSentryEvent } from '@/lib/sentry/mask-event';
 import { logger } from '@/lib/logger';
 
 export async function register() {
@@ -38,25 +38,7 @@ export async function register() {
           'ECONNRESET',
         ],
         beforeSend(event) {
-          // Mask emails in message, exception values, and breadcrumb messages.
-          event.message = maskEmails(event.message);
-          if (event.exception?.values) {
-            for (const ex of event.exception.values) {
-              ex.value = maskEmails(ex.value);
-            }
-          }
-          if (event.breadcrumbs) {
-            for (const b of event.breadcrumbs) {
-              b.message = maskEmails(b.message);
-            }
-          }
-          // Strip user identifiers — we never need them in error payloads.
-          if (event.user) {
-            delete event.user.email;
-            delete event.user.username;
-            delete event.user.ip_address;
-          }
-          return event;
+          return maskSentryEvent(event);
         },
       });
     }
@@ -71,6 +53,9 @@ export async function register() {
         enabled: true,
         tracesSampleRate: 0.1,
         environment: process.env.NODE_ENV,
+        beforeSend(event) {
+          return maskSentryEvent(event);
+        },
       });
     }
   }
