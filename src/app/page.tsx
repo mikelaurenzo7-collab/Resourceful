@@ -3,6 +3,7 @@ import HowItWorks from '@/components/landing/HowItWorks';
 import FAQ from '@/components/landing/FAQ';
 import Footer from '@/components/landing/Footer';
 import PricingTable from '@/components/landing/PricingTable';
+import FreeFilingDisclosure from '@/components/landing/FreeFilingDisclosure';
 import { ServiceJsonLd, FAQJsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import Wordmark from '@/components/ui/Wordmark';
@@ -85,6 +86,7 @@ export default function HomePage() {
           </div>
         </section>
 
+        <FreeFilingDisclosure />
         <HowItWorks />
         <PricingTable />
         <FAQ />
