@@ -32,8 +32,9 @@ describe('funnel analytics contract', () => {
     expect(getFunnelStep('/report/private-id')).toBe('unknown');
 
     expect(getFunnelStepNumber('/start/property', 1)).toBe(2);
-    expect(getFunnelStepNumber('/start/payment', 1)).toBe(4);
-    expect(getFunnelStepNumber('/unknown', 9)).toBe(5);
+    expect(getFunnelStepNumber('/start/evidence', 1)).toBe(4);
+    expect(getFunnelStepNumber('/start/payment', 1)).toBe(5);
+    expect(getFunnelStepNumber('/unknown', 9)).toBe(6);
   });
 
   it('buckets evidence, issue counts, and prices without exposing raw values', () => {
@@ -59,7 +60,7 @@ describe('funnel analytics contract', () => {
 
     expect(properties).toEqual({
       step: 'payment',
-      step_number: 4,
+      step_number: 5,
       service_type: 'tax_appeal',
       property_type: 'residential',
       review_tier: 'expert_reviewed',

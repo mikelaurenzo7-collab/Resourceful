@@ -279,6 +279,22 @@ export default async function ReviewPage({
             </section>
           )}
 
+          <section>
+            <h2 className="text-lg font-bold text-gray-100 mb-4">Intake owner statements</h2>
+            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 space-y-2 text-sm text-gray-300">
+              <p className="text-xs uppercase tracking-wider text-gray-500">
+                Source: {report.intake_facts_source_type ?? 'not collected'} · Verification: {report.intake_facts_verification_state ?? 'n/a'}
+              </p>
+              <p>Occupancy: {report.owner_occupied == null ? 'Not provided' : report.owner_occupied ? 'Owner-occupied' : 'Not owner-occupied'}</p>
+              <p>Years owned: {report.years_owned_range ?? 'Not provided'}</p>
+              <p>Prior appeal: {report.previous_appeal == null ? 'Not provided' : report.previous_appeal ? `Yes${report.previous_appeal_year ? ` (${report.previous_appeal_year})` : ''}` : 'No'}</p>
+              {report.previous_appeal_outcome && <p>Prior outcome: {report.previous_appeal_outcome}</p>}
+              {report.occupancy_pct != null && <p>Reported occupancy: {report.occupancy_pct}%</p>}
+              {report.vacancy_pct != null && <p>Reported vacancy: {report.vacancy_pct}%</p>}
+              <p className="text-xs text-gray-500">These facts remain owner statements until independently verified. They are not treated as unqualified appraisal facts.</p>
+            </div>
+          </section>
+
           {/* Quality Flags */}
           <section>
             <h2 className="text-lg font-bold text-gray-100 mb-4">Quality Flags</h2>

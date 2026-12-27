@@ -8,6 +8,12 @@ import {
   PropertyIssueIcon,
 } from '@/components/intake/WizardLayout';
 import Button from '@/components/ui/Button';
+import {
+  PREVIOUS_APPEAL_OUTCOMES,
+  YEARS_OWNED_OPTIONS,
+  isIncomeLikeProperty,
+  situationAnswersComplete,
+} from '@/lib/intake/owner-statements';
 
 export default function SituationPage() {
   const router = useRouter();
@@ -28,6 +34,8 @@ export default function SituationPage() {
   };
 
   const isTaxAppeal = state.serviceType === 'tax_appeal';
+  const incomeLike = isIncomeLikeProperty(state.propertyType);
+  const canContinue = situationAnswersComplete(state);
 
   return (
     <main className="max-w-3xl mx-auto px-6 py-12">
@@ -84,19 +92,19 @@ export default function SituationPage() {
           <div className="card-premium rounded-xl p-5" role="radiogroup" aria-label="How long have you owned the property?">
             <p className="text-sm text-cream mb-3" id="years-owned-label">How long have you owned the property?</p>
             <div className="flex gap-3 flex-wrap" aria-labelledby="years-owned-label">
-              {['Less than 1 year', '1-3 years', '3-5 years', '5-10 years', '10+ years'].map((period) => (
+              {YEARS_OWNED_OPTIONS.map((period) => (
                 <button
-                  key={period}
+                  key={period.value}
                   role="radio"
-                  aria-checked={state.yearsOwned === period}
-                  onClick={() => updateState({ yearsOwned: period })}
+                  aria-checked={state.yearsOwned === period.value}
+                  onClick={() => updateState({ yearsOwned: period.value })}
                   className={`rounded-lg px-4 py-2.5 text-sm border transition-all ${
-                    state.yearsOwned === period
+                    state.yearsOwned === period.value
                       ? 'border-gold/60 bg-gold/10 text-gold'
                       : 'border-gold/10 text-cream/50 hover:border-gold/30'
                   }`}
                 >
-                  {period}
+                  {period.label}
                 </button>
               ))}
             </div>
@@ -126,6 +134,128 @@ export default function SituationPage() {
               ))}
             </div>
           </div>
+
+          {state.previousAppeal === true && (
+            <div className="card-premium rounded-xl p-5 space-y-4">
+              <p className="text-sm text-cream">Tell us about the prior appeal</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="previous-appeal-year" className="mb-1.5 block text-sm text-cream/60">Appeal year</label>
+                  <input
+                    id="previous-appeal-year"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={state.previousAppealYear}
+                    onChange={(event) => updateState({ previousAppealYear: event.target.value.replace(/\D/g, '').slice(0, 4) })}
+                    placeholder="2025"
+                    className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-sm text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="previous-appeal-reference" className="mb-1.5 block text-sm text-cream/60">
+                    Docket or reference <span className="text-cream/30">(optional)</span>
+                  </label>
+                  <input
+                    id="previous-appeal-reference"
+                    value={state.previousAppealReference}
+                    onChange={(event) => updateState({ previousAppealReference: event.target.value })}
+                    placeholder="Board docket or confirmation"
+                    className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-sm text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div role="radiogroup" aria-label="Prior appeal outcome">
+                <p className="mb-2 text-sm text-cream/60">Reported outcome</p>
+                <div className="flex flex-wrap gap-2">
+                  {PREVIOUS_APPEAL_OUTCOMES.map((outcome) => (
+                    <button
+                      key={outcome.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={state.previousAppealOutcome === outcome.value}
+                      onClick={() => updateState({ previousAppealOutcome: outcome.value })}
+                      className={`rounded-lg px-3 py-2 text-sm border ${
+                        state.previousAppealOutcome === outcome.value
+                          ? 'border-gold/60 bg-gold/10 text-gold'
+                          : 'border-gold/10 text-cream/50'
+                      }`}
+                    >
+                      {outcome.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <YesNoQuestion
+                label="Do you still have the prior decision or evidence packet?"
+                value={state.previousAppealEvidenceAvailable}
+                onChange={(value) => updateState({ previousAppealEvidenceAvailable: value })}
+              />
+            </div>
+          )}
+
+          {state.propertyType === 'residential' && state.ownerOccupied === true && (
+            <YesNoQuestion
+              label="Have you claimed a homestead or similar occupancy exemption?"
+              value={state.homesteadExemptionClaimed}
+              onChange={(value) => updateState({ homesteadExemptionClaimed: value })}
+            />
+          )}
+
+          {state.propertyType === 'residential' && state.ownerOccupied === false && (
+            <YesNoQuestion
+              label="Do you have a lease, rent record, or vacancy note for this property?"
+              value={state.leaseEvidenceAvailable}
+              onChange={(value) => updateState({ leaseEvidenceAvailable: value })}
+            />
+          )}
+
+          {state.yearsOwned === 'less_than_1' && (
+            <YesNoQuestion
+              label="Do you have the recent purchase price or closing statement?"
+              value={state.recentPurchasePriceAvailable}
+              onChange={(value) => updateState({ recentPurchasePriceAvailable: value })}
+            />
+          )}
+
+          {incomeLike && (
+            <div className="card-premium rounded-xl p-5 space-y-4">
+              <p className="text-sm text-cream">Occupancy owner statements</p>
+              <p className="text-xs text-cream/40">
+                These figures stay labeled as owner-reported until a rent roll, lease, or public record corroborates them.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <PercentField
+                  id="occupancy-pct"
+                  label="Occupied percentage"
+                  value={state.occupancyPct}
+                  onChange={(value) => updateState({ occupancyPct: value })}
+                />
+                <PercentField
+                  id="vacancy-pct"
+                  label="Vacant percentage"
+                  value={state.vacancyPct}
+                  onChange={(value) => updateState({ vacancyPct: value })}
+                />
+                <CountField
+                  id="unit-count"
+                  label="Unit count"
+                  value={state.unitCount}
+                  onChange={(value) => updateState({ unitCount: value })}
+                />
+                <CountField
+                  id="tenant-count"
+                  label="Tenant count"
+                  value={state.tenantCount}
+                  onChange={(value) => updateState({ tenantCount: value })}
+                />
+              </div>
+              <YesNoQuestion
+                label="Is a rent roll or lease roster available?"
+                value={state.rentRollAvailable}
+                onChange={(value) => updateState({ rentRollAvailable: value })}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -230,13 +360,108 @@ export default function SituationPage() {
           </svg>
           Back
         </Button>
-        <Button size="lg" fullWidth onClick={() => router.push('/start/payment')}>
+        <Button size="lg" fullWidth disabled={!canContinue} onClick={() => router.push('/start/evidence')}>
           Continue
           <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
           </svg>
         </Button>
       </div>
+      {isTaxAppeal && !canContinue && (
+        <p className="mt-3 text-center text-xs text-cream/40">
+          Answer occupancy, ownership duration, and prior appeal questions before reviewing evidence readiness.
+        </p>
+      )}
     </main>
+  );
+}
+
+function YesNoQuestion({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean | null;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="card-premium rounded-xl p-5" role="radiogroup" aria-label={label}>
+      <p className="mb-3 text-sm text-cream">{label}</p>
+      <div className="flex gap-3">
+        {[
+          { value: true, label: 'Yes' },
+          { value: false, label: 'No' },
+        ].map((option) => (
+          <button
+            key={String(option.value)}
+            type="button"
+            role="radio"
+            aria-checked={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={`flex-1 rounded-lg border px-4 py-2.5 text-sm ${
+              value === option.value
+                ? 'border-gold/60 bg-gold/10 text-gold'
+                : 'border-gold/10 text-cream/50'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PercentField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm text-cream/60">{label}</label>
+      <input
+        id={id}
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(/[^0-9.]/g, ''))}
+        placeholder="0-100"
+        className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-sm text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none"
+      />
+    </div>
+  );
+}
+
+function CountField({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm text-cream/60">
+        {label} <span className="text-cream/30">(optional)</span>
+      </label>
+      <input
+        id={id}
+        inputMode="numeric"
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
+        className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-sm text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none"
+      />
+    </div>
   );
 }

@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 
-import { PROPERTY_ISSUES, PropertyIssueIcon, useWizard } from '@/components/intake/WizardLayout';
+import { PROPERTY_ISSUES, PropertyIssueIcon, clearBrowserWizardProgress, useWizard } from '@/components/intake/WizardLayout';
 import Button from '@/components/ui/Button';
 import { formatPrice, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
 import { isIndependentValuationPurpose } from '@/lib/assignments/routing';
+import { buildEvidenceReadiness, serializeEvidenceReadiness } from '@/lib/intake/evidence-readiness';
+import { buildOwnerStatementPayload, situationAnswersComplete, yearsOwnedLabel } from '@/lib/intake/owner-statements';
 import type { ReviewTier } from '@/types/database';
 
 const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -256,6 +258,25 @@ function CheckoutForm() {
             <p className="mt-0.5 text-xs text-cream/40">{tierDetails.delivery}</p>
           </div>
 
+          {(state.ownerOccupied !== null || state.yearsOwned || state.previousAppeal !== null) && (
+            <>
+              <div className="h-px bg-gold/10" />
+              <div>
+                <p className="mb-2 text-sm text-cream/40">Owner statements</p>
+                <ul className="space-y-1 text-sm text-cream">
+                  {state.ownerOccupied !== null && (
+                    <li>{state.ownerOccupied ? 'Owner-occupied' : 'Not owner-occupied'}</li>
+                  )}
+                  {state.yearsOwned && <li>Owned {yearsOwnedLabel(state.yearsOwned)}</li>}
+                  {state.previousAppeal !== null && (
+                    <li>{state.previousAppeal ? `Prior appeal${state.previousAppealYear ? ` (${state.previousAppealYear})` : ''}` : 'No prior appeal reported'}</li>
+                  )}
+                </ul>
+                <p className="mt-2 text-xs text-cream/35">These remain owner statements until independently verified.</p>
+              </div>
+            </>
+          )}
+
           {selectedIssues.length > 0 && (
             <>
               <div className="h-px bg-gold/10" />
@@ -352,8 +373,8 @@ function CheckoutForm() {
 export default function PaymentPage() {
   const router = useRouter();
   const { state, updateState, setCurrentStep } = useWizard();
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
+  const [email, setEmail] = useState(state.checkoutEmail);
+  const [name, setName] = useState(state.checkoutName);
   const [emailError, setEmailError] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
@@ -371,10 +392,15 @@ export default function PaymentPage() {
   );
 
   useEffect(() => {
-    setCurrentStep(4);
+    setCurrentStep(5);
 
     if (!state.address || !state.serviceType || !state.propertyType) {
       router.push('/start');
+      return;
+    }
+
+    if (!situationAnswersComplete(state)) {
+      router.push('/start/situation');
       return;
     }
 
@@ -387,10 +413,13 @@ export default function PaymentPage() {
 
     import('@/lib/supabase/client').then(({ createClient }) => {
       createClient().auth.getUser().then(({ data: { user } }) => {
-        if (user?.email) setEmail(user.email);
+        if (user?.email) {
+          setEmail(user.email);
+          updateState({ checkoutEmail: user.email });
+        }
       });
     });
-  }, [router, selectedTier, setCurrentStep, state.address, state.hasTaxBill, state.propertyType, state.reviewTier, state.serviceType, updateState]);
+  }, [router, selectedTier, setCurrentStep, state, updateState]);
 
   const handleTierSelect = (tier: PurchasableTier) => {
     const priceCents = state.serviceType && state.propertyType
@@ -435,6 +464,11 @@ export default function PaymentPage() {
       return;
     }
 
+    if (!situationAnswersComplete(state)) {
+      router.push('/start/situation');
+      return;
+    }
+
     setEmailError('');
     setCreating(true);
     setCreateError('');
@@ -463,6 +497,11 @@ export default function PaymentPage() {
           tax_bill_tax_year: state.taxBillData?.taxYear ?? null,
           tax_bill_pin: state.taxBillData?.pin ?? null,
           referral_code: referralStatus === 'valid' ? referralCode.trim() : undefined,
+          ...buildOwnerStatementPayload(state),
+          evidence_readiness: serializeEvidenceReadiness(buildEvidenceReadiness({
+            ...state,
+            addressLine1: state.address.line1,
+          })),
         }),
       });
 
@@ -491,7 +530,7 @@ export default function PaymentPage() {
         try {
           sessionStorage.setItem('intake', JSON.stringify({ email }));
         } catch {}
-        sessionStorage.removeItem('wizard');
+        clearBrowserWizardProgress();
         router.push(`/start/success?reportId=${responseBody.reportId}`);
         return;
       }
@@ -528,7 +567,7 @@ export default function PaymentPage() {
       <main className="mx-auto max-w-3xl px-6 py-12">
         <header className="mb-10 text-center animate-fade-in">
           <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-            Step 4 — Service and delivery
+            Step 5 — Service and delivery
           </span>
           <h1 className="font-display text-3xl text-cream">Choose the level of support</h1>
           <p className="mx-auto mt-3 max-w-2xl text-cream/50">
@@ -636,6 +675,7 @@ export default function PaymentPage() {
                   value={email}
                   onChange={(event) => {
                     setEmail(event.target.value);
+                    updateState({ checkoutEmail: event.target.value });
                     setEmailError('');
                   }}
                   placeholder="you@example.com"
@@ -655,7 +695,10 @@ export default function PaymentPage() {
                   autoComplete="name"
                   maxLength={100}
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    updateState({ checkoutName: event.target.value });
+                  }}
                   placeholder="Jane Smith"
                   className="w-full rounded-lg border border-gold/15 bg-navy-light px-4 py-3 text-cream placeholder:text-cream/25 focus:border-gold/40 focus:outline-none focus:ring-1 focus:ring-gold/20"
                 />
@@ -670,7 +713,7 @@ export default function PaymentPage() {
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:gap-4">
-            <Button variant="secondary" size="lg" onClick={() => router.push('/start/situation')}>
+            <Button variant="secondary" size="lg" onClick={() => router.push('/start/evidence')}>
               Back
             </Button>
             <Button size="lg" fullWidth loading={creating} onClick={handleCreateReport}>
@@ -699,7 +742,7 @@ export default function PaymentPage() {
     <main className="mx-auto max-w-2xl px-6 py-12">
       <header className="mb-10 text-center animate-fade-in">
         <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-          Step 4 — Secure payment
+          Step 5 — Secure payment
         </span>
         <h1 className="font-display text-3xl text-cream">Review and complete the order</h1>
         <p className="mt-3 text-cream/50">

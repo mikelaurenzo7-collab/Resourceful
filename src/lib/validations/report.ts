@@ -7,6 +7,8 @@ import { z } from 'zod';
 const propertyTypeEnum = z.enum(['residential', 'commercial', 'industrial', 'land', 'agricultural']);
 const serviceTypeEnum = z.enum(['tax_appeal', 'pre_purchase', 'pre_listing']);
 const reviewTierEnum = z.enum(['auto', 'expert_reviewed', 'guided_filing', 'full_representation']);
+const yearsOwnedRangeEnum = z.enum(['less_than_1', '1_to_3', '3_to_5', '5_to_10', '10_plus']);
+const previousAppealOutcomeEnum = z.enum(['reduced', 'denied', 'withdrawn', 'pending', 'unknown']);
 const photoTypeEnum = z.enum([
   'exterior_front', 'exterior_rear',
   'exterior_north', 'exterior_south', 'exterior_east', 'exterior_west',
@@ -60,9 +62,37 @@ export const reportCreateSchema = z.object({
   tax_bill_pin: z.string().max(50).nullable().optional(),
   // Referral code (validated server-side)
   referral_code: z.string().max(50).optional(),
+  // Structured intake owner statements — never stuffed into additional_notes
+  owner_occupied: z.boolean().nullable().optional(),
+  owner_occupied_area_pct: nullablePercentSchema,
+  years_owned_range: yearsOwnedRangeEnum.nullable().optional(),
+  previous_appeal: z.boolean().nullable().optional(),
+  previous_appeal_year: z.string().regex(/^\d{4}$/, 'Appeal year must be 4 digits').or(z.literal('')).nullable().optional(),
+  previous_appeal_outcome: previousAppealOutcomeEnum.nullable().optional(),
+  previous_appeal_reference: z.string().max(200).nullable().optional(),
+  previous_appeal_evidence_available: z.boolean().nullable().optional(),
+  occupancy_pct: nullablePercentSchema,
+  vacancy_pct: nullablePercentSchema,
+  occupancy_effective_date: nullableDateStringSchema,
+  unit_count: nullablePositiveIntSchema,
+  tenant_count: nullablePositiveIntSchema,
+  occupied_unit_count: nullablePositiveIntSchema,
+  vacant_unit_count: nullablePositiveIntSchema,
+  rent_roll_available: z.boolean().nullable().optional(),
+  lease_evidence_available: z.boolean().nullable().optional(),
+  homestead_exemption_claimed: z.boolean().nullable().optional(),
+  recent_purchase_price_available: z.boolean().nullable().optional(),
+  inspection_scope: z.string().max(500).nullable().optional(),
+  inspection_date: nullableDateStringSchema,
+  inspection_access_limitations: z.string().max(1000).nullable().optional(),
+  retrospective_condition_evidence_available: z.boolean().nullable().optional(),
+  evidence_readiness: z.record(z.string(), z.unknown()).nullable().optional(),
 }).refine(
   (data) => !data.has_tax_bill || (data.tax_bill_assessed_value != null),
   { message: 'Tax bill assessed value is required when has_tax_bill is true', path: ['tax_bill_assessed_value'] }
+).refine(
+  (data) => data.previous_appeal !== true || Boolean(data.previous_appeal_year),
+  { message: 'Prior appeal year is required when a previous appeal is reported', path: ['previous_appeal_year'] }
 );
 
 export type ReportCreateInput = z.infer<typeof reportCreateSchema>;
