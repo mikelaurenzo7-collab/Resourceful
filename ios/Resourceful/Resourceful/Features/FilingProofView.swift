@@ -25,7 +25,7 @@ struct FilingProofView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Brand.navyDeep.ignoresSafeArea()
+                Brand.paper.ignoresSafeArea()
                 Form {
                     Section {
                         Text("A packet marked ready is not filed. Date and method alone do not mark this appeal filed. Record a confirmation number or a receipt photo.")

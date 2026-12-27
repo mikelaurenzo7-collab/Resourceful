@@ -17,15 +17,19 @@ struct SignInView: View {
                             Text("Resourceful")
                                 .font(.largeTitle.weight(.semibold))
                                 .foregroundStyle(Brand.cream)
-                            Text("Sign in to open your case file, capture evidence, and record filing proof.")
+                            Text("Sign in to open the case file, capture evidence, and record filing proof.")
                                 .foregroundStyle(Brand.cream.opacity(0.75))
                         }
 
                         if !AppConfig.isAuthConfigured {
-                            BrandCard {
+                            VStack(alignment: .leading, spacing: 8) {
                                 Text("This build needs the Resourceful Supabase URL and anon key before sign-in can talk to the case API.")
                                     .foregroundStyle(Brand.cream)
                             }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Brand.navyLight)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
 
                         VStack(spacing: 12) {
@@ -36,12 +40,12 @@ struct SignInView: View {
                                 .autocorrectionDisabled()
                                 .padding()
                                 .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             SecureField("Password", text: $password)
                                 .textContentType(.password)
                                 .padding()
                                 .background(Brand.navyLight)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                         .foregroundStyle(Brand.cream)
 
@@ -62,7 +66,7 @@ struct SignInView: View {
                             }
                         }
 
-                        Text("Checkout stays on the web. This companion is for the daily case work after you have an account.")
+                        Text("Checkout stays on the web. This companion is for daily case work after the account exists.")
                             .font(.footnote)
                             .foregroundStyle(Brand.cream.opacity(0.65))
                     }

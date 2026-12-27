@@ -78,7 +78,7 @@ export default function Footer() {
         <div className="mt-16 pt-8 space-y-3" style={{ borderTop: '1px solid rgba(212, 168, 71, 0.06)' }}>
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xs text-cream/50">
-              &copy; {new Date().getFullYear()} REsourceful. All rights reserved.
+              &copy; {new Date().getFullYear()} Resourceful. All rights reserved.
             </p>
             <div className="flex items-center gap-4 text-xs text-cream/50">
               <Link href="/terms" className="hover:text-cream/40 transition-colors">Terms</Link>

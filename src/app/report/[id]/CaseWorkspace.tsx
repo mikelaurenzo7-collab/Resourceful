@@ -12,6 +12,7 @@ import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import CaseStatusStrip from '@/components/case/CaseStatusStrip';
 import ReportMarkdown from '@/components/case/ReportMarkdown';
 import { getNarrativeDisplayName } from '@/lib/report-narratives';
 import {
@@ -277,18 +278,18 @@ function CaseWorkspaceInner() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-pattern">
-        <p className="text-cream/50">Loading case file...</p>
+      <main className="case-file flex min-h-screen items-center justify-center">
+        <p className="text-ink-muted">Loading case file...</p>
       </main>
     );
   }
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-pattern px-6">
+      <main className="case-file flex min-h-screen items-center justify-center px-6">
         <div className="max-w-md text-center">
-          <p className="mb-6 text-cream/60">{error}</p>
-          <Link href="/dashboard" className="text-gold hover:text-gold-light">
+          <p className="mb-6 text-ink-muted">{error}</p>
+          <Link href="/dashboard" className="text-gold-dark hover:text-gold">
             Back to case file
           </Link>
         </div>
@@ -305,22 +306,19 @@ function CaseWorkspaceInner() {
     : 0;
 
   return (
-    <main className="min-h-screen bg-pattern pb-24 md:pb-10">
-      <nav className="sticky top-0 z-40 border-b border-gold/10 bg-navy-deep/90 backdrop-blur-xl">
+    <main className="case-file min-h-screen pb-24 md:pb-10">
+      <nav className="sticky top-0 z-40 border-b border-paper-rule bg-paper-raised/95">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="font-display text-lg text-cream">
-              <Wordmark />
+            <Link href="/dashboard" className="text-lg">
+              <Wordmark className="[&_span:last-child]:text-ink" />
             </Link>
-            <Link href="/dashboard" className="text-sm text-cream/40 hover:text-cream/70">
+            <Link href="/dashboard" className="text-sm text-ink-muted hover:text-ink">
               Case file
             </Link>
           </div>
           {data.ready && (
-            <a
-              href={downloadUrl}
-              className="rounded-lg bg-gradient-to-r from-gold-light via-gold to-gold-dark px-3 py-2 text-sm font-semibold text-navy-deep"
-            >
+            <a href={downloadUrl} className="rf-btn rf-btn-primary min-h-10 px-3 py-2 text-sm">
               Download workfile
             </a>
           )}
@@ -328,13 +326,36 @@ function CaseWorkspaceInner() {
       </nav>
 
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold/60">
+        <p className="rf-kicker">
           {isTaxAppeal ? 'Tax appeal case' : 'Valuation case'}
         </p>
-        <h1 className="mt-2 font-display text-2xl text-cream sm:text-3xl">{data.propertyAddress}</h1>
-        <p className="mt-2 text-sm text-cream/45">{CASE_WORKFILE_LABEL}</p>
+        <h1 className="mt-2 font-display text-2xl text-ink sm:text-3xl">{data.propertyAddress}</h1>
+        <p className="mt-2 text-sm text-ink-muted">{CASE_WORKFILE_LABEL}</p>
 
-        <div className="mt-6 flex gap-1 overflow-x-auto rounded-lg bg-navy-light/50 p-1" role="tablist" aria-label="Case sections">
+        <div className="mt-5">
+          <CaseStatusStrip
+            where={data.propertyAddress ?? 'This case'}
+            nextAction={caseView.nextAction.title}
+            deadline={
+              caseView.deadline?.date
+                ? new Date(caseView.deadline.date).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                : 'Verify with county'
+            }
+            evidence={
+              gaps.filter((gap) => gap.severity === 'required').length > 0
+                ? `${gaps.filter((gap) => gap.severity === 'required').length} required`
+                : gaps.length > 0
+                  ? `${gaps.length} open`
+                  : 'None outstanding'
+            }
+            happensNext={caseView.nextAction.description}
+          />
+        </div>
+
+        <div className="mt-6 flex gap-1 overflow-x-auto rounded-md border border-paper-rule bg-paper p-1" role="tablist" aria-label="Case sections">
           {visibleTabs.map((tab) => (
             <button
               key={tab}
@@ -342,7 +363,7 @@ function CaseWorkspaceInner() {
               aria-selected={activeTab === tab}
               onClick={() => setActiveTab(tab)}
               className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${
-                activeTab === tab ? 'bg-gold/15 text-gold' : 'text-cream/40 hover:text-cream/70'
+                activeTab === tab ? 'bg-gold/20 text-gold-dark' : 'text-ink-muted hover:text-ink'
               }`}
             >
               {tab[0].toUpperCase() + tab.slice(1)}
@@ -591,8 +612,8 @@ export default function CaseWorkspace() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-pattern">
-          <p className="text-cream/50">Loading case file...</p>
+        <main className="case-file flex min-h-screen items-center justify-center">
+          <p className="text-ink-muted">Loading case file...</p>
         </main>
       }
     >

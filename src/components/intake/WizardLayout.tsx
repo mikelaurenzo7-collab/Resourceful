@@ -405,41 +405,23 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen bg-navy-deep overflow-hidden relative flex flex-col items-center justify-center">
-          <div className="bg-aurora" />
-          <div className="relative z-10 flex flex-col items-center gap-6">
-            <div className="scanner-container transform scale-125 opacity-90">
-              <div className="scanner-ring" />
-              <div className="scanner-progress" />
-              <div className="scanner-dot" />
-            </div>
-            <div className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-xl md:text-2xl font-display text-cream drop-shadow-lg tracking-wide uppercase">
-                <span className="data-stream-text">Syncing Secure Pipeline</span>
-              </h1>
-              <p className="text-gold/60 text-sm tracking-widest uppercase font-semibold animate-pulse">
-                Initiating Session...
-              </p>
-            </div>
-          </div>
+        <div className="flex min-h-screen flex-col items-center justify-center bg-navy-deep px-6">
+          <div className="scanner-container" />
+          <p className="mt-4 text-sm text-cream/60">Opening the case file…</p>
         </div>
     );
   }
 
   return (
     <WizardContext.Provider value={{ state, updateState, currentStep, setCurrentStep, totalSteps }}>
-      <div className="min-h-screen bg-pattern">
-        {/* Header */}
-        <header className="bg-navy-deep/80 backdrop-blur-xl nav-shadow sticky top-0 z-50">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div className="min-h-screen bg-navy-deep">
+        <header className="sticky top-0 z-50 border-b border-cream/10 bg-navy-deep/95">
+          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+              className="flex items-center gap-3 hover:opacity-80"
             >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-light to-gold-dark flex items-center justify-center">
-                <span className="text-navy-deep font-bold text-sm">R</span>
-              </div>
-              <Wordmark className="font-display text-lg text-cream" />
+              <Wordmark className="text-lg" />
             </button>
 
             {/* Step indicators */}
@@ -474,9 +456,9 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
               })}
             </div>
 
-            {/* Mobile step counter */}
-            <div className="md:hidden text-xs text-cream/50">
+            <div className="text-xs text-cream/55 lg:hidden">
               Step {currentStep} of {totalSteps}
+              <span className="ml-2 text-cream/35">{WIZARD_STEPS[currentStep - 1]?.label}</span>
             </div>
           </div>
         </header>
@@ -492,23 +474,9 @@ export default function WizardLayout({ children }: { children: React.ReactNode }
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-navy-deep overflow-hidden relative flex flex-col items-center justify-center">
-          <div className="bg-aurora" />
-          <div className="relative z-10 flex flex-col items-center gap-6">
-            <div className="scanner-container transform scale-125 opacity-90">
-              <div className="scanner-ring" />
-              <div className="scanner-progress" />
-              <div className="scanner-dot" />
-            </div>
-            <div className="flex flex-col items-center gap-2 text-center">
-              <h1 className="text-xl md:text-2xl font-display text-cream drop-shadow-lg tracking-wide uppercase">
-                <span className="data-stream-text">Syncing Secure Pipeline</span>
-              </h1>
-              <p className="text-gold/60 text-sm tracking-widest uppercase font-semibold animate-pulse">
-                Initiating Session...
-              </p>
-            </div>
-          </div>
+        <div className="flex min-h-screen flex-col items-center justify-center bg-navy-deep px-6">
+          <div className="scanner-container" />
+          <p className="mt-4 text-sm text-cream/60">Opening the case file…</p>
         </div>
       }
     >

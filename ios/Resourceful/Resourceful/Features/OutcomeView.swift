@@ -21,7 +21,7 @@ struct OutcomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Brand.navyDeep.ignoresSafeArea()
+                Brand.paper.ignoresSafeArea()
                 Form {
                     Section {
                         Text("Record the board decision after filing proof is on record. A winning outcome needs the new assessed value.")

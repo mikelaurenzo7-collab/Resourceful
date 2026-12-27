@@ -7,10 +7,10 @@ struct RootView: View {
         Group {
             if authStore.isRestoring {
                 ZStack {
-                    Brand.navyDeep.ignoresSafeArea()
+                    Brand.paper.ignoresSafeArea()
                     ProgressView("Loading case file…")
                         .tint(Brand.gold)
-                        .foregroundStyle(Brand.cream)
+                        .foregroundStyle(Brand.ink)
                 }
             } else if authStore.isSignedIn {
                 CaseHomeView()

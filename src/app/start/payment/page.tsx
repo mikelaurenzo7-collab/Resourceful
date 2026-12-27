@@ -566,12 +566,10 @@ export default function PaymentPage() {
     return (
       <main className="mx-auto max-w-3xl px-6 py-12">
         <header className="mb-10 text-center animate-fade-in">
-          <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-            Step 5 — Service and delivery
-          </span>
-          <h1 className="font-display text-3xl text-cream">Choose the level of support</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-cream/50">
-            Select the work Resourceful can deliver as purchased. Filing or representation on your behalf requires a separate eligibility review and written engagement.
+          <span className="rf-kicker">Checkout</span>
+          <h1 className="mt-2 font-display text-3xl text-cream">Choose the level of support</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+            Residential prices stay $49, $149, and $199. Representation is not sold at instant checkout.
           </p>
         </header>
 

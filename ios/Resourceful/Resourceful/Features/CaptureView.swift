@@ -17,12 +17,12 @@ struct CaptureView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Brand.navyDeep.ignoresSafeArea()
+                Brand.paper.ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Capture evidence for this case. Tax bills are stored as case photos labeled tax_bill. Checkout and tax-bill OCR stay on the web.")
                             .font(.footnote)
-                            .foregroundStyle(Brand.cream.opacity(0.75))
+                            .foregroundStyle(Brand.inkMuted)
 
                         Picker("Photo type", selection: $kind) {
                             ForEach(PhotoKind.allCases) { option in
@@ -47,7 +47,7 @@ struct CaptureView: View {
 
                         if let message {
                             Text(message)
-                                .foregroundStyle(Brand.cream)
+                                .foregroundStyle(Brand.ink)
                         }
 
                         BrandPrimaryButton(

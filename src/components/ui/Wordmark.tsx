@@ -1,18 +1,17 @@
-// ─── Brand Wordmark ──────────────────────────────────────────────────────────
-// Renders "REsourceful" with the "RE" emphasized in gold.
-// Use this component anywhere the brand name appears as a visual wordmark.
+// Brand wordmark. Renders "Resourceful" with a gold case-file mark.
 
 export default function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`tracking-tight ${className}`}>
-      <span className="text-gold-gradient font-bold drop-shadow-[0_0_12px_rgba(212,168,71,0.4)]">RE</span>
-      <span className="font-semibold text-gradient-platinum">sourceful</span>
+    <span className={`inline-flex items-center gap-2 tracking-tight ${className}`}>
+      <span
+        className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-gold/70 bg-gold/10 text-[11px] font-bold text-gold"
+        aria-hidden="true"
+      >
+        R
+      </span>
+      <span className="font-semibold text-cream">Resourceful</span>
     </span>
   );
 }
 
-/**
- * For contexts where JSX isn't available (metadata, alt text, etc.),
- * use the plain-text brand name.
- */
-export const BRAND_NAME = 'REsourceful';
+export const BRAND_NAME = 'Resourceful';

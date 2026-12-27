@@ -26,6 +26,7 @@ import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import CaseStatusStrip from '@/components/case/CaseStatusStrip';
 
 export const metadata: Metadata = {
   title: 'Case file',
@@ -168,49 +169,68 @@ export default async function DashboardPage() {
     : 0;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-pattern">
+    <div className="case-file relative min-h-screen">
       <DashboardAutoRefresh hasActiveReport={Boolean(current && isPreDeliveryStatus(current.report.status))} />
-      <div className="pointer-events-none absolute inset-0 bg-aurora opacity-30" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy-deep/75 via-navy-deep/90 to-navy-deep" />
 
       <div className="relative z-10 pb-24 md:pb-10">
         <CaseAppHeader userEmail={userEmail} userInitial={userInitial} />
 
-        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+        <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
           <section>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/65">Current case</p>
-            <h1 className="mt-2 font-display text-3xl text-cream">What needs to happen next.</h1>
-            <p className="mt-2 max-w-2xl text-sm text-cream/50">
+            <p className="rf-kicker">Current case</p>
+            <h1 className="mt-2 font-display text-3xl text-ink">What needs to happen next.</h1>
+            <p className="mt-2 max-w-2xl text-sm text-ink-muted">
               Deadline, next action, and evidence gaps stay on this screen so the case can move from notice to filing proof.
             </p>
           </section>
 
           {reportsError && (
-            <section className="rounded-xl border border-red-400/20 bg-red-500/[0.05] p-5 text-sm text-red-200">
+            <section className="rounded-file border border-red-700/20 bg-red-50 p-5 text-sm text-red-800">
               Cases could not be loaded completely. Refresh the page or contact support if the issue continues.
             </section>
           )}
 
           {!current ? (
-            <section className="card-premium rounded-2xl p-8 text-center">
-              <h2 className="font-display text-2xl text-cream">Open a case from the assessment notice.</h2>
-              <p className="mx-auto mt-3 max-w-xl text-cream/45">
+            <section className="rounded-file border border-paper-rule bg-paper-raised p-8 text-center">
+              <h2 className="font-display text-2xl text-ink">Open a case from the assessment notice.</h2>
+              <p className="mx-auto mt-3 max-w-xl text-ink-muted">
                 Start with the property, gather evidence, and keep the filing deadline in view.
               </p>
-              <Link href="/start" className="mt-6 inline-flex rounded-lg px-6 py-3 font-semibold btn-premium-glow">
+              <Link href="/start" className="rf-btn rf-btn-primary mt-6">
                 Start a case
               </Link>
             </section>
           ) : (
             <>
-              <section className="rounded-2xl border border-gold/10 bg-navy-light/25 p-5">
-                <p className="text-sm font-medium text-cream">{current.report.property_address}</p>
-                <p className="mt-1 text-xs text-cream/40">
+              <CaseStatusStrip
+                where={current.report.property_address}
+                nextAction={current.view.nextAction.title}
+                deadline={
+                  current.view.deadline?.date
+                    ? new Date(current.view.deadline.date).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    : 'Verify with county'
+                }
+                evidence={
+                  currentGaps.filter((gap) => gap.severity === 'required').length > 0
+                    ? `${currentGaps.filter((gap) => gap.severity === 'required').length} required`
+                    : currentGaps.length > 0
+                      ? `${currentGaps.length} open`
+                      : 'None outstanding'
+                }
+                happensNext={current.view.nextAction.description}
+              />
+
+              <section className="rounded-file border border-paper-rule bg-paper-raised p-5">
+                <p className="text-sm font-medium text-ink">{current.report.property_address}</p>
+                <p className="mt-1 text-xs text-ink-muted">
                   {[current.report.city, current.report.state].filter(Boolean).join(', ')}
                   {' · '}
                   {getCustomerServiceLabel(current.report.service_type, current.report.desired_outcome)}
                 </p>
-                <p className="mt-3 text-xs text-cream/40">{current.view.workfileLabel}</p>
+                <p className="mt-3 text-xs text-ink-muted">{current.view.workfileLabel}</p>
               </section>
 
               <NextActionCard action={current.view.nextAction} />
@@ -254,20 +274,20 @@ export default async function DashboardPage() {
           {history.length > 0 && (
             <section className="space-y-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold/60">History</p>
-                <h2 className="mt-1 font-display text-2xl text-cream">Earlier cases</h2>
+                <p className="rf-kicker">History</p>
+                <h2 className="mt-1 font-display text-2xl text-ink">Earlier cases</h2>
               </div>
               {history.map(({ report, view }) => (
                 <Link
                   key={report.id}
                   href={`/report/${report.id}`}
-                  className="block rounded-xl border border-gold/[0.08] bg-navy-light/25 p-4 hover:border-gold/20"
+                  className="block rounded-file border border-paper-rule bg-paper-raised p-4 hover:border-gold/40"
                 >
-                  <p className="font-medium text-cream">{report.property_address}</p>
-                  <p className="mt-1 text-xs text-cream/40">
+                  <p className="font-medium text-ink">{report.property_address}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
                     {getCustomerServiceLabel(report.service_type, report.desired_outcome)} · {formatDate(report.created_at)}
                   </p>
-                  <p className="mt-2 text-sm text-cream/60">{view.nextAction.title}</p>
+                  <p className="mt-2 text-sm text-ink-muted">{view.nextAction.title}</p>
                 </Link>
               ))}
             </section>

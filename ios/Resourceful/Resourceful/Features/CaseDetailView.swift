@@ -15,13 +15,13 @@ struct CaseDetailView: View {
 
     var body: some View {
         ZStack {
-            Brand.navyDeep.ignoresSafeArea()
+            Brand.paper.ignoresSafeArea()
             if isLoading && detail == nil {
                 ProgressView("Loading case…")
                     .tint(Brand.gold)
             } else if let errorMessage, detail == nil {
                 Text(errorMessage)
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
                     .padding()
             } else if let detail {
                 ScrollView {
@@ -60,12 +60,13 @@ struct CaseDetailView: View {
 
     private func header(_ detail: CaseDetail) -> some View {
         VStack(alignment: .leading, spacing: 6) {
+            CaseKicker(text: "Case file")
             Text(detail.propertyAddress)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(Brand.cream)
+                .foregroundStyle(Brand.ink)
             if !detail.locationLine.isEmpty {
                 Text(detail.locationLine)
-                    .foregroundStyle(Brand.cream.opacity(0.7))
+                    .foregroundStyle(Brand.inkMuted)
             }
         }
     }
@@ -73,9 +74,7 @@ struct CaseDetailView: View {
     private func statusCard(_ detail: CaseDetail) -> some View {
         BrandCard {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Case status")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.gold)
+                CaseKicker(text: "Where is my case")
                 labeled("Report", detail.status.replacingOccurrences(of: "_", with: " "))
                 labeled("Filing", filingLabel(detail))
                 labeled("Outcome", detail.appealOutcome?.replacingOccurrences(of: "_", with: " ") ?? "Not recorded")
@@ -86,15 +85,13 @@ struct CaseDetailView: View {
     private func workfileCard(_ detail: CaseDetail) -> some View {
         BrandCard {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Workfile summary")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.gold)
+                CaseKicker(text: "Workfile summary")
                 Text("AI-assisted valuation analysis")
                     .font(.headline)
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
                 Text("Unsigned AI work is an AI-assisted valuation analysis, not a certified, licensed, lender, or USPAP appraisal.")
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.75))
+                    .foregroundStyle(Brand.inkMuted)
                 labeled("Delivered", detail.workfile.delivered ? "Yes" : "Not yet")
                 labeled("PDF", detail.workfile.pdfAvailable ? "Available on the web dashboard" : "Not available yet")
                 if let score = detail.workfile.caseStrengthScore {
@@ -107,15 +104,13 @@ struct CaseDetailView: View {
     private func evidenceCard(_ detail: CaseDetail) -> some View {
         BrandCard {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Evidence")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.gold)
+                CaseKicker(text: "Evidence still needed")
                 labeled("Photos", "\(detail.photoCount)")
                 labeled("Tax bill on file", detail.hasTaxBill ? "Yes" : "Not recorded at intake")
                 if detail.photosSkipped {
                     Text("Photos were skipped during intake. Add property photos if you can.")
                         .font(.footnote)
-                        .foregroundStyle(Brand.cream.opacity(0.75))
+                        .foregroundStyle(Brand.inkMuted)
                 }
             }
         }
@@ -124,14 +119,12 @@ struct CaseDetailView: View {
     private func filingCard(_ detail: CaseDetail) -> some View {
         BrandCard {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Filing")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.gold)
+                CaseKicker(text: "Filing")
                 Text(detail.filedWithProof ? "Filed with durable proof" : "A packet marked ready is not filed.")
-                    .foregroundStyle(Brand.cream)
+                    .foregroundStyle(Brand.ink)
                 Text("Filing is confirmed only after a confirmation number or a receipt photo is recorded.")
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.75))
+                    .foregroundStyle(Brand.inkMuted)
                 if let confirmation = detail.filingProof.confirmationNumber, !confirmation.isEmpty {
                     labeled("Confirmation", confirmation)
                 }
@@ -147,7 +140,7 @@ struct CaseDetailView: View {
             if detail.nextAction.code == .completeIntake {
                 Text("Finish intake and checkout on the web. This app does not take payment.")
                     .font(.footnote)
-                    .foregroundStyle(Brand.cream.opacity(0.75))
+                    .foregroundStyle(Brand.inkMuted)
             }
             BrandPrimaryButton(title: "Capture tax bill or photos") {
                 showCapture = true
@@ -167,10 +160,10 @@ struct CaseDetailView: View {
     private func labeled(_ title: String, _ value: String) -> some View {
         HStack {
             Text(title)
-                .foregroundStyle(Brand.cream.opacity(0.7))
+                .foregroundStyle(Brand.inkMuted)
             Spacer()
             Text(value)
-                .foregroundStyle(Brand.cream)
+                .foregroundStyle(Brand.ink)
                 .multilineTextAlignment(.trailing)
         }
         .font(.subheadline)

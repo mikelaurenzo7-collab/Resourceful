@@ -129,19 +129,17 @@ export default function GoalsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-10 sm:px-6 sm:py-12">
-      <header className="mb-8 text-center animate-fade-in sm:mb-10">
-        <span className="mb-3 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70">
-          Step 1 — Choose the decision
-        </span>
-        <h1 className="mb-3 font-display text-3xl text-cream md:text-4xl">
+      <header className="mb-6 text-left sm:mb-8 sm:text-center">
+        <span className="rf-kicker">Open a case</span>
+        <h1 className="mt-2 font-display text-3xl text-cream md:text-4xl">
           What property question are you trying to answer?
         </h1>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-cream/55 sm:text-base">
-          Start with the outcome. Resourceful then checks the property, available evidence, jurisdiction, required scope, and level of review before payment.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream/60 sm:mx-auto sm:text-base">
+          Choose the decision first. Resourceful then checks the property, evidence, jurisdiction, and scope before payment.
         </p>
       </header>
 
-      <section className="mb-6 grid gap-3 rounded-2xl border border-gold/15 bg-navy-light/35 p-4 sm:grid-cols-3 sm:p-5" aria-label="Intake principles">
+      <section className="mb-6 hidden gap-3 rounded-file border border-gold/15 bg-navy-light/35 p-4 sm:grid sm:grid-cols-3 sm:p-5" aria-label="Intake principles">
         {[
           ['Any U.S. address', 'The address can enter intake even when local coverage still needs verification.'],
           ['Scope before payment', 'Unsupported services or jurisdictions are disclosed, rescoped, or declined.'],
