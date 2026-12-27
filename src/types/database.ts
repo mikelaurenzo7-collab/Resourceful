@@ -57,6 +57,17 @@ export type EvidenceSourceType =
 
 export type CostVerificationState = 'verified' | 'assumption' | 'unverified';
 
+export type YearsOwnedRange = 'less_than_1' | '1_to_3' | '3_to_5' | '5_to_10' | '10_plus';
+
+export type PreviousAppealOutcome =
+  | 'reduced'
+  | 'denied'
+  | 'withdrawn'
+  | 'pending'
+  | 'unknown';
+
+export type IntakeFactsVerificationState = 'unverified' | 'verified';
+
 // ─── Table Row Types ─────────────────────────────────────────────────────────
 // These types match the current database migration set.
 // IMPORTANT: Use `type` instead of `interface` so they extend Record<string, unknown>
@@ -144,6 +155,33 @@ export type Report = {
   recovery_email_sent_at: string | null;
   // Notification tracking (migration 022)
   notification_sent_at: string | null;
+  // Intake owner statements (migration 036) — labeled owner_statement until verified
+  owner_occupied: boolean | null;
+  owner_occupied_area_pct: number | null;
+  years_owned_range: YearsOwnedRange | null;
+  previous_appeal: boolean | null;
+  previous_appeal_year: string | null;
+  previous_appeal_outcome: PreviousAppealOutcome | null;
+  previous_appeal_reference: string | null;
+  previous_appeal_evidence_available: boolean | null;
+  occupancy_pct: number | null;
+  vacancy_pct: number | null;
+  occupancy_effective_date: string | null;
+  unit_count: number | null;
+  tenant_count: number | null;
+  occupied_unit_count: number | null;
+  vacant_unit_count: number | null;
+  rent_roll_available: boolean | null;
+  lease_evidence_available: boolean | null;
+  homestead_exemption_claimed: boolean | null;
+  recent_purchase_price_available: boolean | null;
+  inspection_scope: string | null;
+  inspection_date: string | null;
+  inspection_access_limitations: string | null;
+  retrospective_condition_evidence_available: boolean | null;
+  intake_facts_source_type: 'owner_statement' | null;
+  intake_facts_verification_state: IntakeFactsVerificationState | null;
+  evidence_readiness: Record<string, unknown> | null;
 };
 
 export type PropertyData = {
@@ -645,6 +683,32 @@ export type ReportInsert = Omit<Report,
   | 'outcome_followup_token'
   | 'recovery_email_sent_at'
   | 'notification_sent_at'
+  | 'owner_occupied'
+  | 'owner_occupied_area_pct'
+  | 'years_owned_range'
+  | 'previous_appeal'
+  | 'previous_appeal_year'
+  | 'previous_appeal_outcome'
+  | 'previous_appeal_reference'
+  | 'previous_appeal_evidence_available'
+  | 'occupancy_pct'
+  | 'vacancy_pct'
+  | 'occupancy_effective_date'
+  | 'unit_count'
+  | 'tenant_count'
+  | 'occupied_unit_count'
+  | 'vacant_unit_count'
+  | 'rent_roll_available'
+  | 'lease_evidence_available'
+  | 'homestead_exemption_claimed'
+  | 'recent_purchase_price_available'
+  | 'inspection_scope'
+  | 'inspection_date'
+  | 'inspection_access_limitations'
+  | 'retrospective_condition_evidence_available'
+  | 'intake_facts_source_type'
+  | 'intake_facts_verification_state'
+  | 'evidence_readiness'
 > & {
   id?: string;
   created_at?: string;
@@ -667,6 +731,32 @@ export type ReportInsert = Omit<Report,
   outcome_followup_sent_at?: string | null;
   outcome_followup_token?: string | null;
   recovery_email_sent_at?: string | null;
+  owner_occupied?: boolean | null;
+  owner_occupied_area_pct?: number | null;
+  years_owned_range?: YearsOwnedRange | null;
+  previous_appeal?: boolean | null;
+  previous_appeal_year?: string | null;
+  previous_appeal_outcome?: PreviousAppealOutcome | null;
+  previous_appeal_reference?: string | null;
+  previous_appeal_evidence_available?: boolean | null;
+  occupancy_pct?: number | null;
+  vacancy_pct?: number | null;
+  occupancy_effective_date?: string | null;
+  unit_count?: number | null;
+  tenant_count?: number | null;
+  occupied_unit_count?: number | null;
+  vacant_unit_count?: number | null;
+  rent_roll_available?: boolean | null;
+  lease_evidence_available?: boolean | null;
+  homestead_exemption_claimed?: boolean | null;
+  recent_purchase_price_available?: boolean | null;
+  inspection_scope?: string | null;
+  inspection_date?: string | null;
+  inspection_access_limitations?: string | null;
+  retrospective_condition_evidence_available?: boolean | null;
+  intake_facts_source_type?: 'owner_statement' | null;
+  intake_facts_verification_state?: IntakeFactsVerificationState | null;
+  evidence_readiness?: Record<string, unknown> | null;
 };
 
 export type PropertyDataInsert = Omit<PropertyData,

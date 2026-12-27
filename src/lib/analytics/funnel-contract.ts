@@ -10,7 +10,7 @@ export type FunnelEventName =
   | 'Resourceful Photo Evidence Skipped'
   | 'Resourceful Intake Success Viewed';
 
-export type FunnelStep = 'goals' | 'property' | 'situation' | 'payment' | 'photos' | 'success' | 'unknown';
+export type FunnelStep = 'goals' | 'property' | 'situation' | 'evidence' | 'payment' | 'photos' | 'success' | 'unknown';
 export type PhotoEvidenceBucket = 'skipped' | 'none' | 'one' | 'two_to_four' | 'five_plus';
 export type IssueCountBucket = 'none' | 'one' | 'two_to_three' | 'four_plus';
 export type PriceBand = 'unknown' | 'under_100' | '100_to_249' | '250_to_499' | '500_plus';
@@ -48,13 +48,14 @@ const PATH_TO_STEP: Record<string, { name: FunnelStep; number: number }> = {
   '/start': { name: 'goals', number: 1 },
   '/start/property': { name: 'property', number: 2 },
   '/start/situation': { name: 'situation', number: 3 },
-  '/start/payment': { name: 'payment', number: 4 },
-  '/start/photos': { name: 'photos', number: 5 },
-  '/start/success': { name: 'success', number: 5 },
+  '/start/evidence': { name: 'evidence', number: 4 },
+  '/start/payment': { name: 'payment', number: 5 },
+  '/start/photos': { name: 'photos', number: 6 },
+  '/start/success': { name: 'success', number: 6 },
 };
 
 function clampStepNumber(stepNumber: number): number {
-  return Math.max(1, Math.min(5, Math.trunc(stepNumber || 1)));
+  return Math.max(1, Math.min(6, Math.trunc(stepNumber || 1)));
 }
 
 export function getFunnelStep(pathname: string): FunnelStep {

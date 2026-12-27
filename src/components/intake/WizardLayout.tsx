@@ -1,9 +1,22 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import type { PropertyType, ServiceType, ReviewTier } from '@/types/database';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import type {
+  PreviousAppealOutcome,
+  PropertyType,
+  ReviewTier,
+  ServiceType,
+  YearsOwnedRange,
+} from '@/types/database';
 import Wordmark from '@/components/ui/Wordmark';
+import {
+  clearBrowserWizardProgress,
+  readBrowserWizardProgress,
+  resolveWizardResumePath,
+  writeBrowserWizardProgress,
+} from '@/lib/intake/wizard-persistence';
+import { normalizeYearsOwned } from '@/lib/intake/owner-statements';
 
 // ─── Wizard State ────────────────────────────────────────────────────────────
 
@@ -48,8 +61,30 @@ export interface WizardState {
   propertyIssues: string[]; // IDs from PROPERTY_ISSUES
   additionalNotes: string;
   ownerOccupied: boolean | null;
-  yearsOwned: string;
+  ownerOccupiedAreaPct: string;
+  yearsOwned: YearsOwnedRange | '';
   previousAppeal: boolean | null;
+  previousAppealYear: string;
+  previousAppealOutcome: PreviousAppealOutcome | '';
+  previousAppealReference: string;
+  previousAppealEvidenceAvailable: boolean | null;
+  occupancyPct: string;
+  vacancyPct: string;
+  occupancyEffectiveDate: string;
+  unitCount: string;
+  tenantCount: string;
+  occupiedUnitCount: string;
+  vacantUnitCount: string;
+  rentRollAvailable: boolean | null;
+  leaseEvidenceAvailable: boolean | null;
+  homesteadExemptionClaimed: boolean | null;
+  recentPurchasePriceAvailable: boolean | null;
+  inspectionScope: string;
+  inspectionDate: string;
+  inspectionAccessLimitations: string;
+  retrospectiveConditionEvidenceAvailable: boolean | null;
+  checkoutEmail: string;
+  checkoutName: string;
   // Step 4: Photos
   photosSkipped: boolean;
   photoCount: number;
@@ -77,8 +112,30 @@ const INITIAL_STATE: WizardState = {
   propertyIssues: [],
   additionalNotes: '',
   ownerOccupied: null,
+  ownerOccupiedAreaPct: '',
   yearsOwned: '',
   previousAppeal: null,
+  previousAppealYear: '',
+  previousAppealOutcome: '',
+  previousAppealReference: '',
+  previousAppealEvidenceAvailable: null,
+  occupancyPct: '',
+  vacancyPct: '',
+  occupancyEffectiveDate: '',
+  unitCount: '',
+  tenantCount: '',
+  occupiedUnitCount: '',
+  vacantUnitCount: '',
+  rentRollAvailable: null,
+  leaseEvidenceAvailable: null,
+  homesteadExemptionClaimed: null,
+  recentPurchasePriceAvailable: null,
+  inspectionScope: '',
+  inspectionDate: '',
+  inspectionAccessLimitations: '',
+  retrospectiveConditionEvidenceAvailable: null,
+  checkoutEmail: '',
+  checkoutName: '',
   photosSkipped: false,
   photoCount: 0,
   streetViewUrls: [],
@@ -239,28 +296,34 @@ export const WIZARD_STEPS = [
   { number: 1, label: 'Goals', path: '/start' },
   { number: 2, label: 'Property', path: '/start/property' },
   { number: 3, label: 'Situation', path: '/start/situation' },
-  { number: 4, label: 'Payment', path: '/start/payment' },
-  { number: 5, label: 'Photos', path: '/start/photos' },
+  { number: 4, label: 'Evidence', path: '/start/evidence' },
+  { number: 5, label: 'Payment', path: '/start/payment' },
+  { number: 6, label: 'Photos', path: '/start/photos' },
 ];
+
+export { clearBrowserWizardProgress };
 
 // ─── Provider + Layout ──────────────────────────────────────────────────────
 
 function WizardLayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [state, setState] = useState<WizardState>(INITIAL_STATE);
   const [currentStep, setCurrentStep] = useState(1);
   const [hydrated, setHydrated] = useState(false);
 
   const searchParams = useSearchParams();
 
-  // Restore from sessionStorage + query params on mount
+  // Restore from localStorage/sessionStorage + query params on mount
   useEffect(() => {
-    const raw = sessionStorage.getItem('wizard');
-    if (raw) {
-      try {
-        const saved = JSON.parse(raw);
-        setState((prev) => ({ ...prev, ...saved }));
-      } catch { /* ignore corrupt data */ }
+    const savedProgress = readBrowserWizardProgress<WizardState>();
+    if (savedProgress) {
+      setState((prev) => ({
+        ...prev,
+        ...savedProgress.state,
+        yearsOwned: normalizeYearsOwned(savedProgress.state.yearsOwned),
+      }));
+      setCurrentStep(savedProgress.currentStep);
     }
 
     // Pre-populate from URL query params (from homepage or service card links)
@@ -297,13 +360,29 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
       }
     }
 
+    const resumePath = resolveWizardResumePath({
+      currentPath: window.location.pathname,
+      savedPath: savedProgress?.lastPath ?? null,
+      hasServiceType: Boolean(savedProgress?.state.serviceType),
+      hasQueryPrefill: Boolean(
+        searchParams.get('address') || searchParams.get('service') || searchParams.get('tier'),
+      ),
+    });
+    if (resumePath) {
+      router.replace(resumePath);
+    }
+
     setHydrated(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Persist to sessionStorage on change
+  // Persist answers, step, and path so a phone refresh does not drop the case
   useEffect(() => {
     if (hydrated) {
-      sessionStorage.setItem('wizard', JSON.stringify(state));
+      writeBrowserWizardProgress({
+        currentStep,
+        lastPath: pathname,
+        state,
+      });
       // Also maintain backward compat with old 'intake' key for payment page
       if (state.reportId && state.clientSecret) {
         sessionStorage.setItem('intake', JSON.stringify({
@@ -316,7 +395,7 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
         }));
       }
     }
-  }, [state, hydrated]);
+  }, [state, currentStep, hydrated, pathname]);
 
   const updateState = useCallback((updates: Partial<WizardState>) => {
     setState((prev) => ({ ...prev, ...updates }));
@@ -364,7 +443,7 @@ function WizardLayoutInner({ children }: { children: React.ReactNode }) {
             </button>
 
             {/* Step indicators */}
-            <div className="hidden md:flex items-center gap-1.5 text-xs text-cream/40">
+            <div className="hidden lg:flex items-center gap-1.5 text-xs text-cream/40">
               {WIZARD_STEPS.map((step) => {
                 const isComplete = currentStep > step.number;
                 const isActive = currentStep === step.number;

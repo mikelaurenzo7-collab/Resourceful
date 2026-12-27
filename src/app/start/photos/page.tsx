@@ -8,6 +8,7 @@ import {
   PROPERTY_ISSUES,
   PropertyIssueIcon,
   useWizard,
+  clearBrowserWizardProgress,
 } from '@/components/intake/WizardLayout';
 import Button from '@/components/ui/Button';
 import { trackFunnelEventOnce } from '@/lib/analytics/funnel-client';
@@ -24,7 +25,7 @@ export default function PhotosPage() {
   const [streetViewUrl, setStreetViewUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    setCurrentStep(5);
+    setCurrentStep(6);
     if (!state.reportId) router.push('/start/payment');
   }, [setCurrentStep, state.reportId, router]);
 
@@ -62,7 +63,7 @@ export default function PhotosPage() {
     const photosSkipped = photoCount <= 0;
     const properties = buildSafeFunnelProperties({
       pathname: '/start/photos',
-      currentStep: 5,
+      currentStep: 6,
       serviceType: state.serviceType,
       propertyType: state.propertyType,
       reviewTier: state.reviewTier,
@@ -81,7 +82,7 @@ export default function PhotosPage() {
     );
 
     updateState({ photosSkipped, photoCount });
-    sessionStorage.removeItem('wizard');
+    clearBrowserWizardProgress();
     router.push(`/start/success?reportId=${state.reportId}`);
   };
 
@@ -124,7 +125,7 @@ export default function PhotosPage() {
     <main className="max-w-3xl mx-auto px-6 py-12">
       <div className="text-center mb-10 animate-fade-in">
         <span className="inline-block text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase mb-3">
-          Step 5 — Your Evidence
+          Step 6 — Your Evidence
         </span>
         <h1 className="font-display text-3xl text-cream mb-3">Your Property, Your Evidence</h1>
         <p className="text-cream/50 max-w-lg mx-auto leading-relaxed">

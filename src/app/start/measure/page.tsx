@@ -9,7 +9,7 @@ export default function MeasurePage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/start/payment');
+    router.replace('/start/evidence');
   }, [router]);
 
   return (

@@ -70,6 +70,14 @@ export async function POST(request: NextRequest) {
     const tax_bill_tax_year = d.tax_bill_tax_year || null;
     const tax_bill_pin = d.tax_bill_pin || null;
     const referral_code = d.referral_code || null;
+    const hasOwnerStatements = [
+      d.owner_occupied,
+      d.years_owned_range,
+      d.previous_appeal,
+      d.occupancy_pct,
+      d.vacancy_pct,
+      d.homestead_exemption_claimed,
+    ].some((value) => value !== undefined && value !== null);
 
     const serviceEligibility = validateCheckoutService(
       service_type,
@@ -218,6 +226,32 @@ export async function POST(request: NextRequest) {
       filing_method: null,
       appeal_outcome: null,
       savings_amount_cents: null,
+      owner_occupied: d.owner_occupied ?? null,
+      owner_occupied_area_pct: d.owner_occupied_area_pct ?? null,
+      years_owned_range: d.years_owned_range ?? null,
+      previous_appeal: d.previous_appeal ?? null,
+      previous_appeal_year: d.previous_appeal_year || null,
+      previous_appeal_outcome: d.previous_appeal_outcome ?? null,
+      previous_appeal_reference: d.previous_appeal_reference || null,
+      previous_appeal_evidence_available: d.previous_appeal_evidence_available ?? null,
+      occupancy_pct: d.occupancy_pct ?? null,
+      vacancy_pct: d.vacancy_pct ?? null,
+      occupancy_effective_date: d.occupancy_effective_date ?? null,
+      unit_count: d.unit_count ?? null,
+      tenant_count: d.tenant_count ?? null,
+      occupied_unit_count: d.occupied_unit_count ?? null,
+      vacant_unit_count: d.vacant_unit_count ?? null,
+      rent_roll_available: d.rent_roll_available ?? null,
+      lease_evidence_available: d.lease_evidence_available ?? null,
+      homestead_exemption_claimed: d.homestead_exemption_claimed ?? null,
+      recent_purchase_price_available: d.recent_purchase_price_available ?? null,
+      inspection_scope: d.inspection_scope || null,
+      inspection_date: d.inspection_date ?? null,
+      inspection_access_limitations: d.inspection_access_limitations || null,
+      retrospective_condition_evidence_available: d.retrospective_condition_evidence_available ?? null,
+      intake_facts_source_type: hasOwnerStatements ? 'owner_statement' : null,
+      intake_facts_verification_state: hasOwnerStatements ? 'unverified' : null,
+      evidence_readiness: d.evidence_readiness ?? null,
     })) as Report;
 
     if (referralValidation?.valid && referralValidation.code) {

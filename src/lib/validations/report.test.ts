@@ -104,6 +104,24 @@ describe('reportCreateSchema', () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it('accepts occupancy, years owned, and prior appeal owner statements', () => {
+    const result = reportCreateSchema.safeParse({
+      ...validInput,
+      owner_occupied: false,
+      years_owned_range: '10_plus',
+      previous_appeal: false,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('requires a prior appeal year when previous_appeal is true', () => {
+    const result = reportCreateSchema.safeParse({
+      ...validInput,
+      previous_appeal: true,
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 // ─── measurementSchema ──────────────────────────────────────────────────────
