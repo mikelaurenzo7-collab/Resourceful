@@ -156,7 +156,7 @@ export default function PhotosPage() {
             />
           </div>
           <p className="text-xs text-cream/30 mt-2 text-center">
-            Street-level imagery — we&apos;ll include this in your report automatically
+            Street-level imagery — we&apos;ll include this in your case workfile automatically
           </p>
         </div>
       )}

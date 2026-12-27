@@ -133,14 +133,14 @@ async function handlePaymentIntentSucceeded(
 
     if (reportDetails?.client_email) {
       const SERVICE_NAMES: Record<string, string> = {
-        tax_appeal: 'Tax Appeal Report',
-        pre_purchase: 'Pre-Purchase Analysis',
-        pre_listing: 'Pre-Listing Report',
+        tax_appeal: 'Tax Appeal Case',
+        pre_purchase: 'Pre-Purchase Review',
+        pre_listing: 'Pre-Listing Review',
       };
 
       const TIER_NAMES: Record<string, string> = {
-        auto: 'Auto Report',
-        expert_reviewed: 'Expert Reviewed',
+        auto: 'Case Analysis',
+        expert_reviewed: 'Expert Review',
         guided_filing: 'Guided Filing',
         full_representation: 'Full Representation',
       };
@@ -151,8 +151,8 @@ async function handlePaymentIntentSucceeded(
         reportId,
         propertyAddress: reportDetails.property_address ?? 'Your property',
         amountCents: paymentIntent.amount,
-        serviceName: SERVICE_NAMES[reportDetails.service_type ?? ''] ?? 'Property Report',
-        tierName: TIER_NAMES[reportDetails.review_tier ?? 'auto'] ?? 'Auto Report',
+        serviceName: SERVICE_NAMES[reportDetails.service_type ?? ''] ?? 'Property Case',
+        tierName: TIER_NAMES[reportDetails.review_tier ?? 'auto'] ?? 'Case Analysis',
         discountApplied: !!reportDetails.has_tax_bill,
       }).catch((e) => paymentLogger.warn({ reportId, err: e }, 'Receipt email failed (non-fatal)'));
     }

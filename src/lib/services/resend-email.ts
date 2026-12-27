@@ -461,7 +461,7 @@ export async function sendPaymentReceipt(
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
           <h1 style="color: #1a1a1a; font-size: 24px;">Payment Confirmed</h1>
           <p>${greeting},</p>
-          <p>Thank you for your order. We've received your payment and your report is now being generated.</p>
+          <p>Thank you for your order. We've received your payment and your case workfile is now being prepared.</p>
 
           <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; margin: 24px 0;">
             <table style="width: 100%; border-collapse: collapse;">
@@ -470,7 +470,7 @@ export async function sendPaymentReceipt(
                 <td style="padding: 8px 0; text-align: right; font-weight: 600;">${escapeHtml(params.propertyAddress)}</td>
               </tr>
               <tr>
-                <td style="padding: 8px 0; color: #666;">Report Type</td>
+                <td style="padding: 8px 0; color: #666;">Case Type</td>
                 <td style="padding: 8px 0; text-align: right;">${escapeHtml(params.serviceName)}</td>
               </tr>
               <tr>
@@ -492,8 +492,8 @@ export async function sendPaymentReceipt(
           <ol style="color: #444; padding-left: 20px; line-height: 1.8;">
             <li>Our system pulls property records, comparable sales, and county data</li>
             <li>AI analysis generates your evidence package</li>
-            <li>Our team reviews the report for accuracy</li>
-            <li>You receive an email when it's ready (most within 48 hours)</li>
+            <li>Our team reviews the case workfile for accuracy</li>
+            <li>You receive an email when the reviewed workfile is ready (most within 48 hours)</li>
           </ol>
 
           <a href="${appUrl}/dashboard" style="display: inline-block; background: #2563eb; color: #fff; padding: 14px 28px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 16px; margin-top: 16px;">
@@ -505,7 +505,7 @@ export async function sendPaymentReceipt(
           </p>
 
           <p style="margin-top: 32px; font-size: 12px; color: #999;">
-            Report ID: ${params.reportId}<br>
+            Case ID: ${params.reportId}<br>
             Questions? Reply to this email or contact support@resourceful.app
           </p>
         </div>
@@ -542,9 +542,9 @@ export async function sendAbandonedCartRecovery(
   const greeting = params.clientName ? `Hi ${escapeHtml(params.clientName)}` : 'Hi there';
 
   const serviceCopy: Record<string, string> = {
-    tax_appeal: 'property tax appeal analysis',
-    pre_purchase: 'pre-purchase property analysis',
-    pre_listing: 'pre-listing property analysis',
+    tax_appeal: 'property tax appeal case',
+    pre_purchase: 'pre-purchase property review',
+    pre_listing: 'pre-listing property review',
   };
   const serviceDesc = serviceCopy[params.serviceType] ?? 'property analysis';
 
@@ -552,10 +552,10 @@ export async function sendAbandonedCartRecovery(
     const result = await sendWithRetry({
       from: FROM_ADDRESS_LAZY(),
       to: params.to,
-      subject: `Your ${escapeHtml(params.propertyAddress)} report is waiting`,
+      subject: `Your ${escapeHtml(params.propertyAddress)} case is waiting`,
       html: wrapHtml(`
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h1 style="color: #1a1a1a; font-size: 24px;">Your Report is Ready to Go</h1>
+          <h1 style="color: #1a1a1a; font-size: 24px;">Your Case is Ready to Finish</h1>
           <p>${greeting},</p>
           <p>We noticed you started a ${escapeHtml(serviceDesc)} for
             <strong>${escapeHtml(params.propertyAddress)}</strong> but didn't finish
@@ -572,7 +572,7 @@ export async function sendAbandonedCartRecovery(
           </a>
 
           <p style="margin-top: 24px; font-size: 13px; color: #666;">
-            If you had any trouble during checkout, or have questions about the report, just reply to this email. We're happy to help.
+            If you had any trouble during checkout, or have questions about the case, just reply to this email. We're happy to help.
           </p>
 
           <p style="margin-top: 32px; font-size: 12px; color: #999;">

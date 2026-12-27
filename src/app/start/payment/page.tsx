@@ -17,9 +17,9 @@ const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : 
 type PurchasableTier = Exclude<ReviewTier, 'full_representation'>;
 
 const SERVICE_LABELS: Record<string, string> = {
-  tax_appeal: 'Property Tax Appeal Analysis',
-  pre_purchase: 'Pre-Purchase Property Review',
-  pre_listing: 'Pre-Listing Property Review',
+  tax_appeal: 'Property Tax Appeal Case',
+  pre_purchase: 'Pre-Purchase Review',
+  pre_listing: 'Pre-Listing Review',
 };
 
 function getServiceLabel(serviceType: string | null, desiredOutcome: string): string {

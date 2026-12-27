@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Privacy Policy | Resourceful',
   description:
-    'Privacy Policy for Resourceful. Learn how we collect, use, and protect your personal information when you use our property tax appeal and analysis services.',
+    'Privacy Policy for Resourceful. Learn how we collect, use, and protect your personal information when you open a property-assessment case or related review.',
   openGraph: {
     title: 'Privacy Policy | Resourceful',
     description: 'How Resourceful collects, uses, and protects your personal information.',
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-cream/80">Property information:</strong> Street address, city, state,
-                county, and property type that you enter to generate your report.
+                county, and property type that you enter to open and prepare your case.
               </li>
               <li>
                 <strong className="text-cream/80">Property condition details:</strong> Issues you select (e.g.,
@@ -66,17 +66,17 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-semibold text-cream mb-3">2. How We Use Your Information</h2>
             <ul className="list-disc pl-6 space-y-2">
               <li>
-                <strong className="text-cream/80">Report generation:</strong> Your property address and
+                <strong className="text-cream/80">Case preparation:</strong> Your property address and
                 condition details are used to pull public property records, comparable sales, and assessment data
-                to generate your Report.
+                to prepare your case workfile.
               </li>
               <li>
-                <strong className="text-cream/80">Report delivery:</strong> Your email address is used to send
-                your completed Report and any related communications.
+                <strong className="text-cream/80">Case delivery:</strong> Your email address is used to notify
+                you when the reviewed workfile is available and to send related case communications.
               </li>
               <li>
-                <strong className="text-cream/80">Report analysis:</strong> Property data and photos are processed
-                by our analysis system to generate valuation analysis and narrative content.
+                <strong className="text-cream/80">Case analysis:</strong> Property data and photos are processed
+                by our analysis system to generate an AI-assisted valuation analysis and narrative content.
                 Your data is not used to train machine learning models.
               </li>
               <li>
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-cream mb-3">4. Data Retention</h2>
             <p>
-              We retain your Report data (property information, photos, generated reports) for 12 months from
+              We retain your case data (property information, photos, generated workfiles) for 12 months from
               the date of purchase to support warranty claims, refund requests, and customer support. After this
               period, data may be deleted. Payment records are retained as required by applicable tax and
               financial regulations.

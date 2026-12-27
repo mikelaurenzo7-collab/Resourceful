@@ -41,7 +41,7 @@ export default function SituationPage() {
         <p className="text-cream/50 max-w-lg mx-auto">
           {isTaxAppeal
             ? 'Select conditions that may affect marketability, records, or appeal evidence. Documented issues help reviewers decide what is supportable.'
-            : 'Select known issues so the report can organize the facts, limitations, and any review needs.'}
+            : 'Select known issues so the case can organize the facts, limitations, and any review needs.'}
         </p>
       </div>
 
