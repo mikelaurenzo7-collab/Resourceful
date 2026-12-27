@@ -52,13 +52,13 @@ export default function PricingTable() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-24" id="pricing" aria-labelledby="pricing-heading">
       <div className="text-center mb-14">
-        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase">
+        <span className="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase">
           Clear Service Levels
         </span>
         <h2 id="pricing-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
           Residential prices are $49, $149, and $199
         </h2>
-        <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-4 text-cream/60 max-w-2xl mx-auto leading-relaxed">
           Case Analysis, Expert Review, and Guided Filing. A readable tax bill takes 15% off at checkout, where the base price, discount, and amount due are shown separately. Representation is not sold at instant checkout.
         </p>
       </div>
@@ -88,13 +88,13 @@ export default function PricingTable() {
               )}
 
               <h3 className="font-display text-xl text-cream">{tier.name}</h3>
-              <p className="text-sm text-cream/50 leading-relaxed mt-2 mb-5">
+              <p className="text-sm text-cream/60 leading-relaxed mt-2 mb-5">
                 {tier.description}
               </p>
 
               <div className="mb-6">
                 <span className="font-display text-3xl text-gold text-glow-gold">{formatPrice(price)}</span>
-                <span className="text-xs text-cream/50 ml-1.5">residential starting price</span>
+                <span className="text-xs text-cream/60 ml-1.5">residential starting price</span>
               </div>
 
               <ul className="space-y-2.5 mb-8 flex-grow">
@@ -109,7 +109,7 @@ export default function PricingTable() {
               </ul>
 
               {tier.appealOnly && (
-                <p className="text-xs text-cream/50 mb-3">Instant checkout is available for residential tax-appeal matters.</p>
+                <p className="text-xs text-cream/60 mb-3">Instant checkout is available for residential tax-appeal matters.</p>
               )}
 
               <Link

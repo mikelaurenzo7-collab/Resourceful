@@ -11,6 +11,7 @@ function verifiedRule(overrides: Partial<CountyRule> = {}): CountyRule {
     is_active: true,
     last_verified_date: '2026-07-01',
     appeal_board_name: 'Cook County Board of Review',
+    appeal_form_name: 'Board of Review Complaint Form',
     appeal_deadline_rule: 'File during the published township window.',
     next_appeal_deadline: null,
     accepts_online_filing: true,
@@ -147,7 +148,7 @@ describe('evaluateTaxAppealJurisdiction', () => {
     ).toMatchObject({ allowed: false, code: 'JURISDICTION_RULES_STALE' });
   });
 
-  it('requires authority, current deadline logic, a filing channel, and evidence requirements', () => {
+  it('requires authority, current deadline logic, a filing channel, a form, and evidence requirements', () => {
     for (const rule of [
       verifiedRule({ appeal_board_name: '' }),
       verifiedRule({ appeal_deadline_rule: '', next_appeal_deadline: null }),
@@ -160,6 +161,7 @@ describe('evaluateTaxAppealJurisdiction', () => {
         appeal_board_address: null,
         form_download_url: null,
       }),
+      verifiedRule({ appeal_form_name: '', form_download_url: null }),
       verifiedRule({ required_documents: [], evidence_requirements: [] }),
     ]) {
       expect(

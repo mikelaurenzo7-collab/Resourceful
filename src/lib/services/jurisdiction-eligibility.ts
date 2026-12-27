@@ -231,13 +231,14 @@ export function evaluateTaxAppealJurisdiction(
   const filingDeadline = currentFilingDeadline(rule, now);
   const hasFilingChannel = hasVerifiedFilingChannel(rule);
   const hasEvidenceRequirements = hasVerifiedEvidenceRequirements(rule);
+  const hasVerifiedForm = hasText(rule.appeal_form_name) || hasText(rule.form_download_url);
 
-  if (!filingAuthority || !filingDeadline || !hasFilingChannel || !hasEvidenceRequirements) {
+  if (!filingAuthority || !filingDeadline || !hasFilingChannel || !hasEvidenceRequirements || !hasVerifiedForm) {
     return {
       allowed: false,
       code: 'JURISDICTION_RULES_INCOMPLETE',
       message:
-        'Resourceful has not completed the filing authority, current deadline, filing channel, and evidence-requirement record for this county. No payment was collected.',
+        'Resourceful has not completed the filing authority, current deadline, filing channel, form, and evidence-requirement record for this county. No payment was collected.',
       retryable: true,
     };
   }

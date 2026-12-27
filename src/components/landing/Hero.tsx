@@ -217,7 +217,7 @@ export default function Hero() {
                 onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
                 onKeyDown={handleKeyDown}
                 placeholder="Enter the property address"
-                className="min-h-12 w-full rounded-md border border-cream/15 bg-navy-light/70 py-3.5 pl-12 pr-4 text-base text-cream placeholder:text-cream/45 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
+                className="min-h-12 w-full rounded-md border border-cream/15 bg-navy-light/70 py-3.5 pl-12 pr-4 text-base text-cream placeholder:text-cream/60 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30"
                 autoComplete="off"
                 role="combobox"
                 aria-controls={showSuggestions ? 'hero-address-listbox' : undefined}
@@ -225,7 +225,7 @@ export default function Hero() {
                 aria-autocomplete="list"
                 aria-activedescendant={activeIndex >= 0 ? `hero-suggestion-${activeIndex}` : undefined}
               />
-              <p className="mt-2 text-left text-xs text-cream/45">
+              <p className="mt-2 text-left text-xs text-cream/60">
                 {isSearching ? 'Searching public records…' : 'Public-record check. This does not open a paid case.'}
               </p>
 
@@ -305,7 +305,7 @@ export default function Hero() {
             <Link href={ctaHref} className="rf-btn rf-btn-primary px-8">
               Open a case
             </Link>
-            <p className="mt-3 max-w-xl text-[11px] leading-relaxed text-cream/35">
+            <p className="mt-3 max-w-xl text-[11px] leading-relaxed text-cream/60">
               Screening does not guarantee appeal eligibility, a reduced assessment, or tax savings.
               Filing rules and deadlines vary by jurisdiction.
             </p>

@@ -22,9 +22,9 @@ export default function Footer() {
 
           {/* Services */}
           <div>
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-cream/40 mb-4">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-cream/60 mb-4">
               Services
-            </h4>
+            </h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/start" className="text-sm text-cream/50 hover:text-cream/90 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded">
@@ -46,9 +46,9 @@ export default function Footer() {
 
           {/* Legal */}
           <div>
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-cream/40 mb-4">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-cream/60 mb-4">
               Legal
-            </h4>
+            </h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/terms" className="text-sm text-cream/50 hover:text-cream/90 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded">
@@ -88,12 +88,12 @@ export default function Footer() {
               <Link href="/disclaimer" className="hover:text-cream/40 transition-colors">Disclaimer</Link>
             </div>
           </div>
-          <p className="text-xs text-cream/15 text-center md:text-left leading-relaxed max-w-3xl">
+          <p className="text-xs text-cream/60 text-center md:text-left leading-relaxed max-w-3xl">
             Resourceful is not a law firm and does not provide legal advice. Case workfiles are AI-assisted
             valuation analyses based on public property data, not formal appraisals. A packet marked ready is
             not filed. You are responsible for verifying all data, meeting filing deadlines, and making your
             own decisions regarding property tax appeals. See our{' '}
-            <Link href="/disclaimer" className="underline hover:text-cream/50 transition-colors">
+            <Link href="/disclaimer" className="underline hover:text-cream/80 transition-colors">
               full disclaimer
             </Link>{' '}
             for details.

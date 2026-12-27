@@ -13,6 +13,7 @@ function createRule(overrides: Partial<CountyRule> = {}): CountyRule {
     state_name: 'Illinois',
     state_abbreviation: 'IL',
     appeal_board_name: 'Cook County Board of Review',
+    appeal_form_name: 'Board of Review Complaint Form',
     appeal_board_address: '118 N Clark St, Chicago, IL',
     portal_url: 'https://example.gov/appeal',
     filing_email: null,

@@ -68,7 +68,7 @@ export default function HomePage() {
                 </article>
               ))}
             </div>
-            <p className="mt-3 text-xs text-cream/45">
+            <p className="mt-3 text-xs text-cream/60">
               A readable tax bill takes 15% off at checkout. The base price, discount, and amount due are shown separately.
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function HomePage() {
             <Link href="/start" className="rf-btn rf-btn-primary mt-8">
               Open a case
             </Link>
-            <p className="mt-5 max-w-2xl text-xs leading-relaxed text-cream/40">
+            <p className="mt-5 max-w-2xl text-xs leading-relaxed text-cream/60">
               Screening does not guarantee appeal eligibility, filing acceptance, a reduced assessment, or tax savings. Unsigned work is an AI-assisted valuation analysis. A packet marked ready is not filed. Representation is not sold at instant checkout.
             </p>
           </div>
