@@ -10,7 +10,7 @@ import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
-import type { CaseView } from '@/lib/cases';
+import { happensNextLabel, type CaseView } from '@/lib/cases';
 import type { EvidenceGap } from '@/lib/cases/evidence-gaps';
 import { formatCalendarDate } from '@/lib/utils/calendar-date';
 
@@ -95,7 +95,7 @@ export default function CaseDashboardView({
                 nextAction={current.view.nextAction.title}
                 deadline={deadlineLabel(current.view)}
                 evidence={evidenceLabel(current.gaps)}
-                happensNext={current.view.nextAction.description}
+                happensNext={happensNextLabel(current.view.nextAction.kind)}
               />
 
               <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">

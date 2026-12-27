@@ -284,6 +284,44 @@ function action(
   return { kind, title, description, href, blocking };
 }
 
+/** Short status-strip answer. The longer next-action description stays on the next-action card. */
+export function happensNextLabel(kind: CaseNextAction['kind']): string {
+  switch (kind) {
+    case 'complete_intake':
+      return 'Evidence collection';
+    case 'add_photos':
+      return 'Workfile with photos';
+    case 'add_evidence':
+      return 'Analysis resumes';
+    case 'wait_for_analysis':
+      return 'Quality review';
+    case 'wait_for_review':
+      return 'Analysis delivery';
+    case 'wait_for_support':
+      return 'Support follow-up';
+    case 'review_analysis':
+      return 'Use the reviewed figures';
+    case 'verify_deadline':
+      return 'Confirm the county date';
+    case 'verify_authority':
+      return 'File in your own name';
+    case 'file_appeal':
+      return 'Record confirmation or a receipt';
+    case 'record_filing_proof':
+      return 'Hearing or decision';
+    case 'prepare_for_hearing':
+      return 'Hearing, then decision';
+    case 'record_decision':
+      return 'Case closes';
+    case 'none':
+      return 'No further action';
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
+  }
+}
+
 function buildNextAction(input: {
   report: CaseReportInput;
   taxAppeal: boolean;

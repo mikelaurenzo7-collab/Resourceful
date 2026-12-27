@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCaseView } from './case-view';
+import { buildCaseView, happensNextLabel } from './case-view';
 import { hasDurableFilingProof } from './filing-proof';
 import { parsePipelineStageNumber } from './pipeline-stage';
 import type { CaseCountyRuleInput, CaseReportInput, CaseViewInput } from './types';
@@ -323,6 +323,7 @@ describe('case next-action mapping', () => {
     });
     expect(packetReady.nextAction.kind).toBe('file_appeal');
     expect(packetReady.nextAction.description).toMatch(/packet marked ready is not filed/i);
+    expect(happensNextLabel(packetReady.nextAction.kind)).toBe('Record confirmation or a receipt');
     expect(packetReady.filing.provenFiled).toBe(false);
   });
 

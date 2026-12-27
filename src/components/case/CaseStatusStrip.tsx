@@ -23,7 +23,7 @@ export default function CaseStatusStrip(props: CaseStatusStripProps) {
       {ITEMS.map((item) => (
         <div key={item.key} className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-dark">{item.label}</p>
-          <p className="mt-1 text-sm font-medium leading-snug text-ink">{props[item.key]}</p>
+          <p className="mt-1 text-sm font-medium leading-snug text-ink sm:line-clamp-2">{props[item.key]}</p>
         </div>
       ))}
     </section>

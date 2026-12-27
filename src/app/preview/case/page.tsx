@@ -10,6 +10,7 @@ import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import { happensNextLabel } from '@/lib/cases';
 import { isDesignPreviewEnabled } from '@/lib/design-preview/enabled';
 import { buildDesignPreviewCase } from '@/lib/design-preview/fixture';
 import { formatCalendarDate } from '@/lib/utils/calendar-date';
@@ -66,7 +67,7 @@ export default function PreviewCasePage() {
               : 'Verify with county'
           }
           evidence={required > 0 ? `${required} required` : preview.gaps.length > 0 ? `${preview.gaps.length} open` : 'None outstanding'}
-          happensNext={preview.view.nextAction.description}
+          happensNext={happensNextLabel(preview.view.nextAction.kind)}
         />
 
         <div className="grid grid-cols-3 gap-1 rounded-md border border-paper-rule bg-paper-raised p-1 sm:flex sm:flex-wrap" role="tablist" aria-label="Case sections">

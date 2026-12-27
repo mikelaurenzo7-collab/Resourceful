@@ -20,6 +20,7 @@ import {
   buildCaseView,
   buildEvidenceGaps,
   filingProofFromFormSubmission,
+  happensNextLabel,
   toCaseCountyRuleInput,
 } from '@/lib/cases';
 import type { CaseReportInput } from '@/lib/cases';
@@ -352,7 +353,7 @@ function CaseWorkspaceInner() {
                   ? `${gaps.length} open`
                   : 'None outstanding'
             }
-            happensNext={caseView.nextAction.description}
+            happensNext={happensNextLabel(caseView.nextAction.kind)}
           />
         </div>
 
