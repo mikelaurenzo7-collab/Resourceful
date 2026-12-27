@@ -278,6 +278,16 @@ function normalizeTownship(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+export function getCookTownshipNames(): string[] {
+  const names = new Set<string>();
+  for (const forum of COOK_FORUM_RECORDS) {
+    for (const window of forum.townshipWindows) {
+      names.add(window.township);
+    }
+  }
+  return [...names].sort((left, right) => left.localeCompare(right, 'en'));
+}
+
 export function getCookForumRecord(forumId: CookForumId): CookForumRecord {
   const record = COOK_FORUM_RECORDS.find((forum) => forum.forumId === forumId);
   if (!record) {

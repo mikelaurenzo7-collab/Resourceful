@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import CookNoticeScreen from '@/components/landing/CookNoticeScreen';
 
 interface ParsedAddress {
   line1: string;
@@ -255,6 +256,8 @@ export default function Hero() {
                 </ul>
               )}
             </div>
+
+            <CookNoticeScreen />
 
             {(recordLoading || record) && (
               <div className="mt-4 rounded-xl border border-cream/[0.1] bg-navy-light/55 p-5 text-left shadow-lg">
