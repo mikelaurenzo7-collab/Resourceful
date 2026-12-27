@@ -15,8 +15,8 @@ export default function Footer() {
               <Wordmark />
             </Link>
             <p className="mt-4 text-sm text-cream/50 leading-relaxed max-w-sm">
-              Professional property tax appeal reports built on real comparable sales data
-              and IAAO appraisal standards. Serving homeowners in all 50 states.
+              A property-assessment case file for evidence, filing, hearing preparation,
+              and a recorded decision. Launch coverage is county-first and jurisdiction-verified.
             </p>
           </div>
 
@@ -28,17 +28,17 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <Link href="/start" className="text-sm text-cream/50 hover:text-cream/90 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded">
-                  Tax Appeal Report
+                  Tax Appeal Case
                 </Link>
               </li>
               <li>
                 <Link href="/start" className="text-sm text-cream/50 hover:text-cream/90 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded">
-                  Pre-Purchase Analysis
+                  Pre-Purchase Review
                 </Link>
               </li>
               <li>
                 <Link href="/start" className="text-sm text-cream/50 hover:text-cream/90 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded">
-                  Pre-Listing Report
+                  Pre-Listing Review
                 </Link>
               </li>
             </ul>
@@ -89,10 +89,10 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-xs text-cream/15 text-center md:text-left leading-relaxed max-w-3xl">
-            REsourceful is not a law firm and does not provide legal advice. Reports are data-driven
-            informational tools based on public property data, not formal appraisals. You are responsible for
-            verifying all data, meeting filing deadlines, and making your own decisions regarding property tax
-            appeals. See our{' '}
+            Resourceful is not a law firm and does not provide legal advice. Case workfiles are AI-assisted
+            valuation analyses based on public property data, not formal appraisals. A packet marked ready is
+            not filed. You are responsible for verifying all data, meeting filing deadlines, and making your
+            own decisions regarding property tax appeals. See our{' '}
             <Link href="/disclaimer" className="underline hover:text-cream/50 transition-colors">
               full disclaimer
             </Link>{' '}

@@ -182,7 +182,7 @@ export default function Hero() {
           <div className="mb-6 flex items-center justify-center gap-3 animate-fade-in sm:mb-8">
             <span className="h-px w-8 bg-gradient-to-r from-transparent via-gold/60 to-transparent sm:w-12" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/70 sm:text-xs">
-              AI-assisted property tax appeals
+              Property assessment case file
             </span>
             <span className="h-px w-8 bg-gradient-to-r from-transparent via-gold/60 to-transparent sm:w-12" />
           </div>
@@ -191,18 +191,18 @@ export default function Hero() {
             className="mx-auto max-w-5xl animate-fade-in font-display text-4xl leading-[1.08] tracking-tight text-cream sm:text-5xl md:text-6xl lg:text-7xl"
             style={{ animationDelay: '0.15s' }}
           >
-            Build a stronger case for a
+            Keep the whole assessment case
             <br className="hidden sm:block" />
-            <span className="font-mixed-italic text-gold"> fair property assessment.</span>
+            <span className="font-mixed-italic text-gold"> in one file.</span>
           </h1>
 
           <p
             className="mx-auto mt-6 max-w-3xl animate-fade-in text-base leading-relaxed text-cream/65 sm:mt-8 sm:text-lg md:text-xl"
             style={{ animationDelay: '0.35s' }}
           >
-            Resourceful assembles property records, relevant comparable sales, condition evidence,
-            and county-specific filing guidance into one reviewable appeal package. Every case stays
-            human-reviewed before delivery.
+            Resourceful takes the owner from the assessment notice to evidence, the correct filing,
+            hearing preparation, and a recorded decision. The workfile is reviewed before delivery,
+            and a packet marked ready is not filed.
           </p>
 
           <div
@@ -325,18 +325,18 @@ export default function Hero() {
               href={ctaHref}
               className="btn-glow inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark px-9 py-4 text-base font-semibold text-navy-deep shadow-gold transition-all duration-300 hover:scale-[1.03] hover:brightness-110 hover:shadow-gold-lg"
             >
-              Start my appeal review
+              Open my case
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 8 4 4m0 0-4 4m4-4H3" />
               </svg>
             </Link>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-cream/45">
-              <span>Independent comparable analysis</span>
+              <span>Deadline and evidence gaps first</span>
               <span className="hidden text-cream/15 sm:inline">•</span>
-              <span>Condition evidence included</span>
+              <span>Reviewed workfile, not a black-box score</span>
               <span className="hidden text-cream/15 sm:inline">•</span>
-              <span>Human review before delivery</span>
+              <span>Filing proof before “filed”</span>
             </div>
             <p className="mx-auto mt-3 max-w-2xl text-[11px] leading-relaxed text-cream/30">
               Screening does not guarantee appeal eligibility, a reduced assessment, or tax savings.

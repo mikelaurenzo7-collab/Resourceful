@@ -123,17 +123,9 @@ export default function PrivacyPage() {
                 </a>.
               </li>
               <li>
-                <strong className="text-cream/80">Anthropic</strong> — Data analysis and report generation.
-                Your data is processed per Anthropic&apos;s commercial API terms and is not used for model
+                <strong className="text-cream/80">OpenAI</strong> — Valuation analysis, narrative drafting, photo review, and document extraction.
+                Your data is processed per OpenAI&apos;s commercial API terms and is not used for model
                 training.
-              </li>
-              <li>
-                <strong className="text-cream/80">Google Gemini</strong> — Tax bill OCR and multimodal photo analysis.
-                Your data is processed per Google&apos;s commercial API terms.
-              </li>
-              <li>
-                <strong className="text-cream/80">Groq</strong> — High-speed structured extraction and market research when configured.
-                Your data is processed per Groq&apos;s commercial API terms.
               </li>
               <li>
                 <strong className="text-cream/80">Resend</strong> — Transactional email delivery.

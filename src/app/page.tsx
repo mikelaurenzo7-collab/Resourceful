@@ -14,15 +14,15 @@ import Wordmark from '@/components/ui/Wordmark';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
-  title: 'RESOURCEFUL | Property Tax Appeal Evidence and Filing Support',
+  title: 'RESOURCEFUL | Property Assessment Case Operating System',
   description:
-    'Review your property assessment, organize comparable sales and condition evidence, and understand the next filing step with an AI-assisted, human-controlled workflow.',
+    'Open a case from the assessment notice: check the record, build the evidence, complete the correct filing, prepare for the hearing, and record the decision.',
 });
 
 const trustSignals = [
   {
-    title: 'Evidence first',
-    description: 'Property facts, comparable sales, and condition evidence stay source-labeled and reviewable.',
+    title: 'One case file',
+    description: 'Deadline, evidence gaps, workfile, filing proof, and outcome stay together instead of stopping at a PDF.',
   },
   {
     title: 'Clear service scope',
@@ -64,7 +64,7 @@ export default function HomePage() {
               href="/start"
               className="whitespace-nowrap rounded-lg bg-gradient-to-r from-gold-light via-gold to-gold-dark px-3.5 py-2 text-xs font-semibold text-navy-deep transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-navy-deep sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Review my property
+              Open my case
             </Link>
           </div>
         </div>
@@ -127,16 +127,16 @@ export default function HomePage() {
           <div className="card-elevated relative overflow-hidden rounded-2xl px-6 py-10 text-center sm:px-10 sm:py-14 md:px-16 md:py-16">
             <div className="pointer-events-none absolute left-1/2 top-0 h-[280px] w-[min(700px,120vw)] -translate-x-1/2 rounded-full bg-gold/[0.04] blur-[120px]" />
             <h2 className="text-glow-gold relative font-display text-3xl leading-tight tracking-tight text-cream md:text-5xl">
-              Start with the assessment, not a sales pitch
+              Start with the assessment notice
             </h2>
             <p className="relative mx-auto mt-5 max-w-2xl text-base leading-relaxed text-cream/52 md:text-lg">
-              Enter the property address, review the available public record, and see what is still needed before choosing a paid service.
+              Enter the property address, review the available public record, and see what the case still needs before choosing a paid service.
             </p>
             <Link
               href="/start"
               className="btn-glow relative mt-8 inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark px-7 py-3.5 text-sm font-semibold text-navy-deep shadow-gold transition-all hover:brightness-110 sm:mt-10 sm:px-10 sm:py-4 sm:text-base"
             >
-              Review my property
+              Open my case
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 8 4 4m0 0-4 4m4-4H3" />
               </svg>

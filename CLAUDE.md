@@ -1,107 +1,133 @@
-# Property Intelligence Platform — CLAUDE.md
+# Resourceful — CLAUDE.md
 
 ## What This Is
-A nationwide web app that generates professional property tax appeal reports using AI analysis, public property data APIs, and owner-provided photographs. Reports are auto-delivered to clients after pipeline completion.
+
+Resourceful is a property-assessment **case operating system**. The customer buys a guided case file, not an auto-delivered nationwide PDF. The durable journey is:
+
+1. Check the assessment, deadline, and jurisdiction.
+2. Build source-labeled evidence, including owner photos and measurements.
+3. Review an AI-assisted valuation workfile and the next supported action.
+4. Complete the correct filing in the owner's name, or enter a separately reviewed handoff.
+5. Prepare for the hearing.
+6. Record filing proof, the decision, granted value, and savings.
+
+The web app is the system of record for marketing, checkout, long-form review, and admin. Dashboard states, tasks, deadlines, submissions, and outcomes matter more than PDF volume.
 
 ## Delivery Model — Dashboard-First
-Reports are always accessible from the user's dashboard and /report/[id] page.
-PDF downloads generate fresh signed URLs on-demand — no expiring links.
+
+Case status, workfiles, filing packets, confirmations, hearing dates, and outcomes live on the customer dashboard and `/report/[id]`. PDF downloads generate fresh signed URLs on demand.
 
 **Pipeline flow:**
-1. Stages 1-7 run automatically (data collection → PDF assembly)
-2. Report routes to admin for quality review (status = 'pending_approval')
-3. Admin approves → Stage 8 marks report as 'delivered'
-4. If user opted in (default: yes), a lightweight notification email is sent
-   with a link to the report page — not the PDF itself
-5. If email fails, report is still delivered via dashboard (email is non-fatal)
+
+1. Stages 1-7 collect evidence and assemble the workfile.
+2. The case routes to admin for quality review (`pending_approval`).
+3. Admin approval is required before customer release. Stage 8 is not unattended auto-delivery.
+4. If the owner opted in, a notification email links to the case page, not the PDF itself.
+5. If email fails, the case remains available on the dashboard. Email is non-fatal.
 
 **Outcome collection (calibration feedback loop):**
-- 60 days after delivery, a follow-up email asks "How did your appeal go?"
-- Users can report outcomes from the /report/[id] page (30+ days after delivery)
-- Outcomes feed the calibration system (predicted vs actual values)
-- County-level stats (win rate, avg savings) auto-update from real outcomes
 
-## Nationwide Architecture Rule
-This platform serves every county in every state. ATTOM is the universal data source that covers the entire country. No county-specific logic is hardcoded in application code. All county-specific behavior comes from the county_rules database table: assessment ratios, appeal board names, filing deadlines, form names, hearing formats. The data-router supports future county-specific API adapters via county_rules.assessor_api_url, but none are required — ATTOM handles everything.
+- After delivery, follow-up asks how the appeal went.
+- Owners can report outcomes from the case page.
+- Outcomes feed calibration (predicted vs actual values) and county-level stats.
+- A packet marked ready is not filed. Filing requires durable proof.
+
+## Jurisdiction Rule
+
+Launch is county-first. Do not treat schema coverage as nationwide checkout.
+
+- No county-specific logic is hardcoded in application code.
+- County and state behavior comes from versioned `county_rules` data: assessment ratios, appeal board names, filing deadlines, form names, hearing formats, and representative authority.
+- Unknown deadlines, forms, authority, or filing rules fail closed and create a verification task.
+- The data-router may use county-specific adapters via `county_rules.assessor_api_url`. ATTOM is a licensed data source, not ground truth.
 
 ## Tech Stack
+
 - Next.js 14 App Router, TypeScript strict mode
 - Supabase (Postgres, Storage, Auth) — RLS on every table
-- Anthropic AI API — report narratives, filing guides (PRIMARY + FAST models)
-- Google Gemini AI API — multimodal vision (photo analysis) + document OCR (tax bills)
-- ATTOM Data API for property data, sales comps, rental comps
-- Azure Maps (geocoding, static maps, address autocomplete) + Mapillary (street-level imagery)
+- OpenAI Responses API
+  - GPT-5.6 Sol: valuation, narrative, filing, vision, and document analysis
+  - GPT-5.6 Terra: research
+  - GPT-5.6 Luna: extraction and classification
+- ATTOM and approved public/licensed sources for property data
+- Google Maps, with transitional Azure Maps and Mapillary coverage
 - Stripe for payments, Resend for transactional email
-- @sparticuz/chromium + puppeteer-core for PDF generation
+- React-PDF for governed workfile assembly
 - Deployed on Vercel
 
-## AI Architecture — Dual-Provider
-Anthropic and Google Gemini serve complementary roles:
-- **Anthropic PRIMARY** (e.g. Sonnet): Report narratives, logical reasoning, filing guides, photo condition analysis
-- **Anthropic FAST** (e.g. Haiku): Quick classification, structured data extraction from web scrapes
-- **Gemini VISION**: Appraiser-grade photo defect extraction (deferred maintenance analysis)
-- **Gemini DOCUMENT**: Dense tax bill OCR (extracts assessed value, taxable value, rates)
+Do not configure Anthropic, Gemini, or Groq as the product brand or runtime path.
 
-All model identifiers live in `config/ai.ts` via env vars. Gemini models default to
-`gemini-3.1-pro` if env overrides are not set. Gemini uses `@google/genai` SDK with
-JSON response mode — do NOT combine with Google Search Grounding (they're incompatible).
+## AI Architecture — OpenAI-First
+
+All model identifiers live in `src/config/ai.ts` via env vars:
+
+- `AI_MODELS.PRIMARY` — GPT-5.6 Sol
+- `AI_MODELS.RESEARCH` — GPT-5.6 Terra
+- `AI_MODELS.FAST` — GPT-5.6 Luna
+- `AI_MODELS.VISION` — GPT-5.6 Sol
+- `AI_MODELS.DOCUMENT` — GPT-5.6 Sol
+
+The model may advocate only within the evidence. It may not manufacture comps, adjustments, defects, deadlines, market statistics, inspection findings, or representative authority.
 
 @.claude/rules/ai-conventions.md
 
 ## Key Conventions
-- All AI model identifiers: AI_MODELS.PRIMARY, .FAST, .VISION, .DOCUMENT from config/ai.ts
-- All database queries: typed repository functions in lib/repository/
-- All external API calls: typed service modules in lib/services/
-- All prices: PRICING constants from config/pricing.ts
-- All env vars: documented in .env.example, never hardcoded
+
+- All AI model identifiers: `AI_MODELS.*` from `src/config/ai.ts`
+- All database queries: typed repository functions in `src/lib/repository/`
+- All external API calls: typed service modules in `src/lib/services/`
+- All prices: `PRICING` constants from `src/config/pricing.ts`
+- All env vars: documented in `.env.example`, never hardcoded
+- Residential introductory prices: $49 / $149 / $199. Representation stays off instant checkout.
 
 ## Commands
-- pnpm dev — start development server
-- pnpm build — production build
-- pnpm lint — ESLint check
-- supabase db push — push schema changes
-- supabase gen types typescript — regenerate TypeScript types from schema
+
+- `pnpm dev` — start development server
+- `pnpm build` — production build
+- `pnpm lint` — ESLint check
+- `pnpm check` — full quality gate
+- `supabase db push` — push schema changes
+- `supabase gen types typescript` — regenerate TypeScript types from schema
 
 ## Data Trust Hierarchy — CRITICAL
-County assessment data is NOT trustworthy. ATTOM sources from county records.
-If a county is corrupt or wrong, ATTOM inherits that same bad data. Therefore:
 
-- **Pre-payment valuation**: Pure statistical estimate only (IAAO error rates).
-  NEVER compare against ATTOM marketValue or any third-party "market value"
-  that could originate from the same county records. The 8% human-error rate
-  is mathematically defensible regardless of county data quality.
-- **Full pipeline analysis**: Uses comparable sales, user photos, and our own
-  measurements — independent evidence that does NOT depend on the county's numbers.
-- **User photos + measurements**: This is OUR proprietary data. As it compounds
-  over time, it becomes our strongest independent data source. It must always be
-  treated as higher-trust than county or ATTOM assessment data.
-- **Calibration system**: Learns from real outcomes to improve accuracy over time.
-  This is the feedback loop that makes our data increasingly independent from
-  county sources.
+County assessment data is not trustworthy. ATTOM sources from county records. If a county is wrong, ATTOM inherits that same bad data.
+
+- **Pre-payment valuation**: conservative statistical screening only. Never compare against ATTOM `marketValue` or any third-party "market value" that could originate from the same county records.
+- **Full pipeline analysis**: comparable sales, user photos, and our own measurements — independent evidence that does not depend on the county's numbers.
+- **User photos + measurements**: proprietary data. Treat as higher-trust than county or ATTOM assessment data.
+- **Calibration system**: learns from real outcomes so the case file becomes increasingly independent from county sources.
 
 @.claude/rules/data-trust.md
 
 ## Payment & Messaging Rules — CRITICAL
-- ALL payments happen BEFORE the valuation is shown. No exceptions.
-- Never use the word "free" anywhere in user-facing copy. Use "run the numbers"
-  or similar. Saying "free" then charging is a trust violation.
-- Tax bill uploaders get 15% off (TAX_BILL_DISCOUNT in config/pricing.ts).
-- Tax bill uploaders skip redundant ATTOM assessment lookups (we already have
-  their assessed value). ATTOM is still called for building details and comps.
+
+- All payments happen before the full valuation is shown.
+- Never use the word "free" in user-facing copy. Use "run the numbers" or "check your assessment".
+- Tax bill uploaders get 15% off (`TAX_BILL_DISCOUNT` in `src/config/pricing.ts`).
+- Tax bill uploaders skip redundant ATTOM assessment lookups. ATTOM is still called for building details and comps.
 - The post-payment optimistic result is a teaser, not the real analysis.
-  The real numbers come from the full pipeline with comparable sales.
 
 @.claude/rules/payment-rules.md
 
+## Legal Boundaries
+
+- Unsigned AI work is an **AI-assisted valuation analysis**, not a certified, licensed, lender, or USPAP appraisal.
+- A packet marked ready is not filed.
+- Representation stays off instant checkout and requires jurisdiction eligibility plus a written engagement.
+- Resourceful is pro se by default when representation authority is unknown.
+
 ## What NOT To Do
-- Never skip Stage 8 auto-delivery (if delivery fails, fall back to pending_approval)
+
+- Never auto-deliver a case or skip admin review
 - Never hardcode county-specific logic in application code
-- Never hardcode AI model names anywhere except config/ai.ts
-- Never use NEXT_PUBLIC_ prefix on service role keys or secret keys
-- Never use ATTOM marketValue as ground truth for valuations or comparisons
+- Never hardcode AI model names anywhere except `src/config/ai.ts`
+- Never use the `NEXT_PUBLIC_` prefix on service role keys or secret keys
+- Never use ATTOM `marketValue` as ground truth for valuations or comparisons
 - Never trust county assessment data as accurate — always verify independently
 - Never say "free" in any user-facing text
-- Never combine Gemini `responseMimeType: 'application/json'` with `googleSearch` tool (incompatible)
+- Never market Anthropic, Gemini, or Claude as the product
 - Never pass undefined API keys to SDK constructors — throw early with a clear message
+- Never label a prepared packet as submitted without durable filing proof
 
 @.claude/rules/architecture.md

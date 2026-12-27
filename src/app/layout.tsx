@@ -19,13 +19,14 @@ const baseUrl = getAppUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: 'Resourceful | Property Tax Appeal Evidence and Filing Support',
+    default: 'Resourceful | Property Assessment Case Operating System',
     template: '%s | Resourceful',
   },
   description:
-    'Review a property assessment, organize comparable sales and condition evidence, and understand the next supported filing step with an AI-assisted, human-controlled workflow.',
+    'Open a property-assessment case: check the notice, build the evidence, complete the correct filing, prepare for the hearing, and record the decision.',
   keywords: [
     'property tax appeal',
+    'property assessment case',
     'property assessment review',
     'property tax protest',
     'comparable sales analysis',
@@ -37,9 +38,9 @@ export const metadata: Metadata = {
     'pre-listing property review',
   ],
   openGraph: {
-    title: 'Resourceful | Property Tax Appeal Evidence and Filing Support',
+    title: 'Resourceful | Property Assessment Case Operating System',
     description:
-      'Turn property records, comparable sales, condition evidence, and jurisdiction rules into a reviewable analysis and a clear next step.',
+      'Keep the assessment notice, evidence, filing, hearing, and decision in one reviewable case file.',
     type: 'website',
     siteName: 'Resourceful',
     url: baseUrl,
@@ -49,15 +50,15 @@ export const metadata: Metadata = {
         url: `${baseUrl}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: 'Resourceful property assessment evidence and filing support',
+        alt: 'Resourceful property assessment case file',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Resourceful | Property Tax Appeal Evidence and Filing Support',
+    title: 'Resourceful | Property Assessment Case Operating System',
     description:
-      'Review your assessment, inspect the evidence, and understand the next supported action.',
+      'Check the assessment, build the evidence, file correctly, and record the decision.',
     images: [`${baseUrl}/og-image.png`],
   },
   icons: {

@@ -36,13 +36,13 @@ export default function PropertyIntelligence() {
     <section className="mx-auto max-w-6xl px-6 py-24" aria-labelledby="property-intelligence-heading">
       <div className="text-center mb-16" data-animate>
         <span className="text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase">
-          The Evidence Layer
+          The Case File
         </span>
         <h2 id="property-intelligence-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
-          More useful than a black-box estimate
+          Deadline, evidence, next action, and outcome
         </h2>
         <p className="mt-4 text-sm text-cream/45 max-w-2xl mx-auto leading-relaxed">
-          Resourceful helps organize the facts behind a property decision. The goal is not to make automation sound authoritative—it is to make the evidence easier to inspect, challenge, and act on.
+          Resourceful organizes the facts behind a property decision so the owner can inspect the evidence, see what is still missing, and take the next supported action.
         </p>
       </div>
 
@@ -76,13 +76,13 @@ export default function PropertyIntelligence() {
 
       <div className="mt-12 text-center" data-animate>
         <p className="mx-auto mb-5 max-w-2xl text-sm leading-relaxed text-cream/50">
-          A useful property analysis should show its work, state its limits, and leave the customer with a defensible next step.
+          A useful case should show its work, state its limits, and leave the owner with a defensible next step.
         </p>
         <Link
           href="/start"
           className="inline-flex items-center gap-2 text-sm font-semibold text-navy-deep bg-gradient-to-r from-gold-light via-gold to-gold-dark px-7 py-3 rounded-lg hover:shadow-gold hover:brightness-110 transition-all duration-200"
         >
-          Review my property
+          Open my case
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m17 8 4 4m0 0-4 4m4-4H3" />
           </svg>

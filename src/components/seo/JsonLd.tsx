@@ -10,7 +10,7 @@ export function OrganizationJsonLd() {
     url: baseUrl,
     logo: `${baseUrl}/logo.png`,
     description:
-      'An AI-assisted, human-controlled property analysis service for assessment review, comparable evidence, condition documentation, and jurisdiction-specific next-step guidance.',
+      'A property-assessment case operating system for checking the notice, building evidence, completing the correct filing, preparing for hearing, and recording the decision.',
     foundingDate: '2025',
     areaServed: { '@type': 'Country', name: 'United States' },
     contactPoint: {
@@ -36,7 +36,7 @@ export function WebSiteJsonLd() {
     name: 'Resourceful',
     url: baseUrl,
     description:
-      'Property tax appeal evidence, assessment review, and property decision support with clear sources, limitations, and service boundaries.',
+      'Property assessment cases covering evidence, filing support, hearing preparation, and recorded outcomes, with clear sources, limitations, and service boundaries.',
   };
 
   return (
@@ -51,7 +51,7 @@ export function ServiceJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    serviceType: 'Property Assessment and Appeal Evidence Analysis',
+    serviceType: 'Property Assessment Case Management',
     provider: {
       '@type': 'Organization',
       name: 'Resourceful',
@@ -62,7 +62,7 @@ export function ServiceJsonLd() {
       name: 'United States',
     },
     description:
-      'Property assessment review, comparable-sales analysis, condition evidence, and jurisdiction-specific next-step guidance. Filing and regulated professional services are available only when separately confirmed and engaged.',
+      'Property assessment cases that organize evidence, workfiles, filing readiness, hearing preparation, and outcomes. Filing and regulated professional services are available only when separately confirmed and engaged.',
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Resourceful Property Analysis Services',
@@ -134,7 +134,7 @@ export function FAQJsonLd() {
         name: 'What does Resourceful help me decide?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Resourceful helps customers understand whether available evidence supports challenging an assessment, evaluating a purchase, or preparing a listing. The analysis organizes property records, relevant comparable sales, condition evidence, tax and assessment context, source limitations, and the next supported action.',
+          text: 'Resourceful helps customers run a property-assessment case: whether available evidence supports challenging an assessment, evaluating a purchase, or preparing a listing. The case organizes property records, relevant comparable sales, condition evidence, tax and assessment context, source limitations, and the next supported action.',
         },
       },
       {
@@ -142,7 +142,15 @@ export function FAQJsonLd() {
         name: 'What do I receive with a tax-appeal case?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'The package may include a property and assessment summary, comparable-sales analysis, adjustment support, condition evidence, an evidence index, the requested-value rationale, jurisdiction-specific filing guidance, and clear limitations. Contents depend on the property, available data, jurisdiction, and service level.',
+          text: 'The case may include a property and assessment summary, comparable-sales analysis, adjustment support, condition evidence, an evidence index, the requested-value rationale, jurisdiction-specific filing guidance, hearing preparation, and clear limitations. The workfile is one artifact in that case. Contents depend on the property, available data, jurisdiction, and service level.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'If my packet is marked ready, has the appeal been filed?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. A packet marked ready is not filed. Filing is confirmed only after durable proof such as a confirmation number, timestamped receipt, accepted email, or certified-mail tracking event is recorded on the case.',
         },
       },
       {

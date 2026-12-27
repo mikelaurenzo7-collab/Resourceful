@@ -6,7 +6,7 @@ const tiers = [
     name: 'Case Analysis',
     tier: 'auto' as const,
     description:
-      'A reviewable evidence package for owners who are comfortable filing and presenting the case themselves.',
+      'A reviewable case analysis and evidence package for owners who are comfortable filing and presenting the case themselves.',
     features: [
       'Relevant comparable sales and adjustment grid',
       'Assessment and property-record review',
@@ -56,10 +56,10 @@ export default function PricingTable() {
           Clear Service Levels
         </span>
         <h2 id="pricing-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
-          Pay for the level of help you need
+          Pay for the level of help the case needs
         </h2>
         <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
-          Every package starts with the same evidence standards. The difference is the level of professional review and filing support included.
+          Every package starts with the same evidence standards. The difference is the level of professional review and filing support included. Representation is not sold at instant checkout.
         </p>
       </div>
 

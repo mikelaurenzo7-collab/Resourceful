@@ -30,9 +30,9 @@ const reportSections = [
     icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   },
   {
-    title: 'Next-Step Guide',
+    title: 'Next Action and Filing Path',
     description:
-      'For supported jurisdictions: the responsible authority, deadline rule, required materials, filing path, verification notes, and customer responsibilities.',
+      'For supported jurisdictions: the responsible authority, deadline rule, required materials, filing path, verification notes, and customer responsibilities. Ready is not filed.',
     icon: 'm21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
   },
 ];
@@ -42,13 +42,13 @@ export default function SampleReport() {
     <section className="mx-auto max-w-6xl px-6 py-24" aria-labelledby="deliverables-heading">
       <div className="text-center mb-14">
         <span className="text-[11px] font-semibold tracking-[0.2em] text-gold/70 uppercase">
-          What You Receive
+          Inside the Case
         </span>
         <h2 id="deliverables-heading" className="font-display text-3xl md:text-4xl text-cream mt-3 tracking-tight">
-          A reviewable workfile—not a black-box score
+          A reviewable workfile inside the case file
         </h2>
         <p className="mt-4 text-cream/45 max-w-2xl mx-auto leading-relaxed">
-          The exact length and sections vary with the property, service, jurisdiction, and available evidence. Every delivered section should earn its place by helping explain the conclusion or the next action.
+          The workfile is the evidence packet, not the whole product. Length and sections vary with the property, service, jurisdiction, and available evidence. Every delivered section should help explain the conclusion or the next action.
         </p>
       </div>
 

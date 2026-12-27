@@ -6,12 +6,17 @@ const faqs = [
   {
     question: 'What does Resourceful help me decide?',
     answer:
-      'Resourceful helps you understand whether the available evidence supports challenging an assessment, evaluating a purchase, or preparing a listing. The analysis organizes property records, relevant comparable sales, condition evidence, tax and assessment context, source limitations, and the next supported action.',
+      'Resourceful helps you run a property-assessment case: whether the available evidence supports challenging an assessment, evaluating a purchase, or preparing a listing. The case organizes property records, relevant comparable sales, condition evidence, tax and assessment context, source limitations, and the next supported action.',
   },
   {
     question: 'What do I receive with a tax-appeal case?',
     answer:
-      'The package may include a property and assessment summary, comparable-sales analysis, adjustment support, condition evidence, an evidence index, the requested-value rationale, jurisdiction-specific filing guidance, and clear limitations. The exact contents depend on the property, available data, jurisdiction, and service level selected.',
+      'The case may include a property and assessment summary, comparable-sales analysis, adjustment support, condition evidence, an evidence index, the requested-value rationale, jurisdiction-specific filing guidance, hearing preparation, and clear limitations. The workfile is one artifact in that case. Exact contents depend on the property, available data, jurisdiction, and service level selected.',
+  },
+  {
+    question: 'If my packet is marked ready, has the appeal been filed?',
+    answer:
+      'No. A packet marked ready is not filed. Filing is confirmed only after durable proof such as a confirmation number, timestamped receipt, accepted email, or certified-mail tracking event is recorded on the case.',
   },
   {
     question: 'Does Resourceful file or represent me?',
