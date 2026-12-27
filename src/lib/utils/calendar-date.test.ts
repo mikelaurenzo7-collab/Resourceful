@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCalendarDate, parseCalendarDate } from './calendar-date';
+import { formatCalendarDate, parseCalendarDate, toCalendarDateString } from './calendar-date';
 
 describe('formatCalendarDate', () => {
   it('keeps a date-only deadline on the same calendar day', () => {
@@ -14,5 +14,11 @@ describe('parseCalendarDate', () => {
     expect(date.getFullYear()).toBe(2027);
     expect(date.getMonth()).toBe(4);
     expect(date.getDate()).toBe(15);
+  });
+});
+
+describe('toCalendarDateString', () => {
+  it('serializes a local calendar date without a UTC day shift', () => {
+    expect(toCalendarDateString(new Date(2027, 4, 15))).toBe('2027-05-15');
   });
 });

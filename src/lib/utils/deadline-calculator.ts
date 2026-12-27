@@ -5,7 +5,7 @@
 // Used by the filing guide to generate urgency messaging and countdowns.
 
 import type { CountyRule } from '@/types/database';
-import { parseCalendarDate } from '@/lib/utils/calendar-date';
+import { formatCalendarDate, parseCalendarDate, toCalendarDateString } from '@/lib/utils/calendar-date';
 
 export interface DeadlineInfo {
   deadline: string | null;       // ISO date string (YYYY-MM-DD)
@@ -71,7 +71,7 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
     const daysRemaining = Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
     return {
-      deadline: deadline.toISOString().split('T')[0],
+      deadline: toCalendarDateString(deadline),
       daysRemaining,
       source: 'calculated',
       urgencyLevel: getUrgencyLevel(daysRemaining),
@@ -86,7 +86,7 @@ export function calculateDeadline(countyRule: DeadlineCountyRule | null): Deadli
     if (extracted) {
       const daysRemaining = Math.ceil((extracted.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       return {
-        deadline: extracted.toISOString().split('T')[0],
+        deadline: toCalendarDateString(extracted),
         daysRemaining,
         source: 'calculated',
         urgencyLevel: getUrgencyLevel(daysRemaining),
@@ -121,7 +121,7 @@ function getUrgencyLevel(daysRemaining: number): DeadlineInfo['urgencyLevel'] {
 }
 
 function formatDeadlineText(deadline: Date, daysRemaining: number): string {
-  const formatted = deadline.toLocaleDateString('en-US', {
+  const formatted = formatCalendarDate(toCalendarDateString(deadline), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
