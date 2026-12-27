@@ -21,7 +21,16 @@ export interface DeadlineInfo {
  * 2. If appeal_window rules exist, calculate from current date
  * 3. Fall back to appeal_deadline_rule text
  */
-export function calculateDeadline(countyRule: CountyRule | null): DeadlineInfo {
+export type DeadlineCountyRule = Pick<
+  CountyRule,
+  | 'next_appeal_deadline'
+  | 'appeal_deadline_rule'
+  | 'appeal_window_end_month'
+  | 'appeal_window_end_day'
+  | 'current_tax_year'
+>;
+
+export function calculateDeadline(countyRule: DeadlineCountyRule | null): DeadlineInfo {
   if (!countyRule) {
     return {
       deadline: null,
