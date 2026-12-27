@@ -12,6 +12,10 @@ interface AppealJourneyProps {
   outcomeReportedAt: string | null;
   deliveredAt: string | null;
   daysSinceDelivery: number;
+  confirmationNumber?: string | null;
+  trackingNumber?: string | null;
+  receiptRecorded?: boolean;
+  provenFiled?: boolean;
 }
 
 const OUTCOME_LABELS: Record<string, { label: string; color: string }> = {
@@ -46,17 +50,28 @@ export default function AppealJourney({
   outcomeReportedAt,
   deliveredAt,
   daysSinceDelivery,
+  confirmationNumber = null,
+  trackingNumber = null,
+  receiptRecorded = false,
+  provenFiled = false,
 }: AppealJourneyProps) {
   const router = useRouter();
-  const initiallyFiled =
+  const initiallyClaimed =
     filedAt != null ||
     ['filed', 'hearing_scheduled', 'decision_pending', 'closed'].includes(filingStatus);
+  const initiallyProven =
+    provenFiled || Boolean(confirmationNumber) || Boolean(trackingNumber) || receiptRecorded;
 
   const [localFiledAt, setLocalFiledAt] = useState(filedAt);
   const [localFilingMethod, setLocalFilingMethod] = useState(filingMethod);
   const [localFilingStatus, setLocalFilingStatus] = useState(filingStatus);
-  const [localFiled, setLocalFiled] = useState(initiallyFiled);
+  const [localClaimed, setLocalClaimed] = useState(initiallyClaimed);
+  const [localProven, setLocalProven] = useState(initiallyProven);
+  const [localConfirmation, setLocalConfirmation] = useState(confirmationNumber ?? '');
+  const [localTracking, setLocalTracking] = useState(trackingNumber ?? '');
+  const [localReceipt, setLocalReceipt] = useState(receiptRecorded);
   const [showFilingForm, setShowFilingForm] = useState(false);
+  const [showProofForm, setShowProofForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -65,12 +80,13 @@ export default function AppealJourney({
     ? OUTCOME_LABELS[appealOutcome]?.label ?? appealOutcome
     : null;
   const authorityReviewStarted =
-    ['hearing_scheduled', 'decision_pending', 'closed'].includes(localFilingStatus) ||
-    appealOutcome === 'pending' ||
-    finalOutcome;
+    localProven &&
+    (['hearing_scheduled', 'decision_pending', 'closed'].includes(localFilingStatus) ||
+      appealOutcome === 'pending' ||
+      finalOutcome);
   const caseClosed = localFilingStatus === 'closed' || finalOutcome;
 
-  const markFiled = async (method: string) => {
+  const markClaimed = async (method: string) => {
     setSaving(true);
     setSaveError('');
     const today = new Date().toISOString().substring(0, 10);
@@ -93,8 +109,44 @@ export default function AppealJourney({
       setLocalFiledAt(today);
       setLocalFilingMethod(method);
       setLocalFilingStatus('filed');
-      setLocalFiled(true);
+      setLocalClaimed(true);
       setShowFilingForm(false);
+      setShowProofForm(true);
+      router.refresh();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const recordProof = async () => {
+    const confirmation = localConfirmation.trim();
+    const tracking = localTracking.trim();
+    if (!confirmation && !tracking && !localReceipt) {
+      setSaveError('Record a confirmation number, receipt, or certified-mail tracking event.');
+      return;
+    }
+
+    setSaving(true);
+    setSaveError('');
+    try {
+      const res = await fetch(`/api/reports/${reportId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          confirmation_number: confirmation || undefined,
+          tracking_number: tracking || undefined,
+          receipt_recorded: localReceipt,
+        }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error ?? 'Failed to save filing proof.');
+      }
+
+      setLocalProven(true);
+      setShowProofForm(false);
       router.refresh();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save. Try again.');
@@ -106,33 +158,43 @@ export default function AppealJourney({
   const steps = [
     {
       key: 'delivered',
-      label: 'Report Ready',
+      label: 'Analysis delivered',
       done: true,
       date: deliveredAt ? fmt(deliveredAt) : null,
     },
     {
-      key: 'filed',
-      label: 'Appeal Filed',
-      done: localFiled,
+      key: 'claimed',
+      label: 'Submission recorded',
+      done: localClaimed,
       date: localFiledAt ? fmt(localFiledAt) : null,
       sub: localFilingMethod ? METHOD_LABELS[localFilingMethod] ?? localFilingMethod : null,
     },
     {
+      key: 'filed',
+      label: 'Appeal filed',
+      done: localProven,
+      sub: localProven
+        ? localConfirmation || localTracking || (localReceipt ? 'Receipt recorded' : 'Proof on record')
+        : localClaimed
+          ? 'Needs confirmation or a receipt'
+          : null,
+    },
+    {
       key: 'review',
-      label: 'Authority Review',
+      label: 'Authority review',
       done: authorityReviewStarted,
       sub: appealOutcome === 'pending' ? 'Decision pending' : null,
     },
     {
       key: 'decision',
-      label: 'Decision Received',
+      label: 'Decision received',
       done: finalOutcome,
       date: outcomeReportedAt ? fmt(outcomeReportedAt) : null,
       outcome: appealOutcome,
     },
     {
       key: 'closed',
-      label: 'Case Closed',
+      label: 'Case closed',
       done: caseClosed,
       sub: finalOutcome ? finalOutcomeLabel : null,
     },
@@ -142,15 +204,21 @@ export default function AppealJourney({
   const outcomeInfo = appealOutcome ? OUTCOME_LABELS[appealOutcome] : null;
 
   return (
-    <div className="card-premium rounded-xl overflow-hidden">
+    <div className="card-premium card-static rounded-xl overflow-hidden">
       <div className="px-5 py-4 border-b border-gold/[0.08]">
         <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-gold/65">
-          Appeal Lifecycle
+          Filing record
         </p>
-        <h3 className="text-sm font-medium text-cream mt-1">From report delivery through final decision</h3>
+        <h3 className="text-sm font-medium text-cream mt-1">
+          A date and method do not equal a filed appeal
+        </h3>
+        <p className="text-[11px] text-cream/40 mt-1 leading-relaxed">
+          Record confirmation, a receipt, or certified-mail tracking before this case is treated as filed.
+          A packet marked ready is not filed.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-gold/[0.08]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-gold/[0.08]">
         {steps.map((step, index) => {
           const isCurrent = firstIncomplete === index;
           return (
@@ -198,22 +266,24 @@ export default function AppealJourney({
         })}
       </div>
 
-      {!localFiled && !showFilingForm && !finalOutcome && (
+      {!localClaimed && !showFilingForm && !finalOutcome && (
         <div className="px-5 py-4 border-t border-gold/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="text-xs text-cream/55">Filed the appeal?</p>
-            <p className="text-[11px] text-cream/25 mt-0.5">Record the submission method and date to unlock decision tracking.</p>
+            <p className="text-xs text-cream/55">Submitted the appeal?</p>
+            <p className="text-[11px] text-cream/25 mt-0.5">
+              Save the date and method first. The appeal is not filed until confirmation or a receipt is recorded.
+            </p>
           </div>
           <button
             onClick={() => setShowFilingForm(true)}
             className="text-xs font-medium text-gold hover:text-gold-light transition-colors"
           >
-            Record Filing →
+            Record submission →
           </button>
         </div>
       )}
 
-      {!localFiled && showFilingForm && (
+      {!localClaimed && showFilingForm && (
         <div className="px-5 py-4 border-t border-gold/[0.08] space-y-3">
           <p className="text-xs text-cream/45">How was the appeal submitted?</p>
           {saveError && <p className="text-xs text-red-400">{saveError}</p>}
@@ -221,7 +291,7 @@ export default function AppealJourney({
             {(['online', 'email', 'mail', 'in_person'] as const).map((method) => (
               <button
                 key={method}
-                onClick={() => markFiled(method)}
+                onClick={() => markClaimed(method)}
                 disabled={saving}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gold/20 text-cream/50 hover:border-gold/40 hover:text-cream/80 transition-all disabled:opacity-40"
               >
@@ -241,16 +311,64 @@ export default function AppealJourney({
         </div>
       )}
 
-      {localFiled && !finalOutcome && daysSinceDelivery >= 30 && (
+      {localClaimed && !localProven && !finalOutcome && (
+        <div className="px-5 py-4 border-t border-gold/[0.08] space-y-3">
+          <p className="text-xs text-cream/55">Record filing proof</p>
+          <p className="text-[11px] text-cream/35 leading-relaxed">
+            Date and method are on file. Add a confirmation number, receipt, or certified-mail tracking event
+            before this appeal is treated as filed.
+          </p>
+          {saveError && <p className="text-xs text-red-400">{saveError}</p>}
+          {(showProofForm || localClaimed) && (
+            <div className="space-y-3">
+              <label className="block text-xs text-cream/45">
+                Confirmation number
+                <input
+                  value={localConfirmation}
+                  onChange={(event) => setLocalConfirmation(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gold/15 bg-navy-deep/60 px-3 py-2 text-sm text-cream"
+                  placeholder="Portal or county confirmation"
+                />
+              </label>
+              <label className="block text-xs text-cream/45">
+                Certified-mail tracking
+                <input
+                  value={localTracking}
+                  onChange={(event) => setLocalTracking(event.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gold/15 bg-navy-deep/60 px-3 py-2 text-sm text-cream"
+                  placeholder="Tracking number"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs text-cream/55">
+                <input
+                  type="checkbox"
+                  checked={localReceipt}
+                  onChange={(event) => setLocalReceipt(event.target.checked)}
+                />
+                I have a filing receipt
+              </label>
+              <button
+                onClick={recordProof}
+                disabled={saving}
+                className="rounded-lg border border-gold/20 px-4 py-2 text-xs font-semibold text-gold disabled:opacity-40"
+              >
+                {saving ? 'Saving…' : 'Save filing proof'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {localProven && !finalOutcome && daysSinceDelivery >= 30 && (
         <div className="px-5 py-4 border-t border-gold/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <p className="text-xs text-cream/55">
               {appealOutcome === 'pending' ? 'Has the authority issued a decision?' : 'How did the appeal go?'}
             </p>
-            <p className="text-[11px] text-cream/25 mt-0.5">Keep the case record current and improve future evidence calibration.</p>
+            <p className="text-[11px] text-cream/25 mt-0.5">Keep the case record current after durable proof is saved.</p>
           </div>
           <a
-            href={`/report/${reportId}`}
+            href={`/report/${reportId}?tab=decision`}
             className="text-xs font-medium text-gold hover:text-gold-light transition-colors"
           >
             {appealOutcome === 'pending' ? 'Update Decision →' : 'Share Result →'}

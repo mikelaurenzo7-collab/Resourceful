@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Secure Report | REsourceful',
+  title: 'Case file | REsourceful',
   robots: {
     index: false,
     follow: false,

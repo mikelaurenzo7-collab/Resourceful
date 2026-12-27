@@ -74,6 +74,7 @@ export async function GET(
  * - filing_status (deterministic appeal lifecycle state)
  * - filed_at (ISO date string or null)
  * - filing_method ('online' | 'email' | 'mail' | 'in_person' | null)
+ * - confirmation_number, tracking_number, receipt_recorded (durable filing proof)
  */
 export async function PATCH(
   request: NextRequest,
@@ -110,7 +111,7 @@ export async function PATCH(
     const adminSupabase = createAdminClient();
     const { data: report, error: reportError } = await adminSupabase
       .from('reports')
-      .select('user_id, client_email, status, service_type, filing_status, filed_at, filing_method, appeal_outcome')
+      .select('user_id, client_email, status, service_type, filing_status, filed_at, filing_method, appeal_outcome, county_fips')
       .eq('id', id)
       .single();
 
@@ -168,11 +169,98 @@ export async function PATCH(
       if ('filing_method' in body) updates.filing_method = body.filing_method;
     }
 
-    if (Object.keys(updates).length === 0) {
+    const hasProofUpdate =
+      'confirmation_number' in body ||
+      'tracking_number' in body ||
+      'receipt_recorded' in body;
+
+    if (hasProofUpdate) {
+      if (report.status !== 'delivered' || report.service_type !== 'tax_appeal') {
+        return NextResponse.json(
+          { error: 'Filing proof can only be recorded on a delivered tax appeal case.' },
+          { status: 409 }
+        );
+      }
+
+      const confirmationNumber =
+        typeof body.confirmation_number === 'string' ? body.confirmation_number.trim() : '';
+      const trackingNumber =
+        typeof body.tracking_number === 'string' ? body.tracking_number.trim() : '';
+      const receiptRecorded = body.receipt_recorded === true;
+
+      if (!confirmationNumber && !trackingNumber && !receiptRecorded) {
+        return NextResponse.json(
+          { error: 'Record a confirmation number, receipt, or certified-mail tracking event.' },
+          { status: 400 }
+        );
+      }
+
+      const { data: existingSubmission } = await adminSupabase
+        .from('form_submissions')
+        .select('id, prefill_data, confirmation_number, notes')
+        .eq('report_id', id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const existingPrefill =
+        existingSubmission?.prefill_data &&
+        typeof existingSubmission.prefill_data === 'object' &&
+        !Array.isArray(existingSubmission.prefill_data)
+          ? (existingSubmission.prefill_data as Record<string, unknown>)
+          : {};
+
+      const proofRow = {
+        confirmation_number: confirmationNumber || existingSubmission?.confirmation_number || null,
+        submission_status: 'confirmed',
+        submitted_at: new Date().toISOString(),
+        notes: trackingNumber ? `tracking:${trackingNumber}` : existingSubmission?.notes ?? null,
+        prefill_data: {
+          ...existingPrefill,
+          tracking_number: trackingNumber || existingPrefill.tracking_number || null,
+          receipt_recorded: receiptRecorded || existingPrefill.receipt_recorded === true,
+        },
+        updated_at: new Date().toISOString(),
+      };
+
+      if (existingSubmission?.id) {
+        const { error: proofError } = await adminSupabase
+          .from('form_submissions')
+          .update(proofRow)
+          .eq('id', existingSubmission.id);
+        if (proofError) {
+          apiLogger.error({ err: proofError.message, reportId: id }, '[api/reports/[id]] Filing proof update failed');
+          return NextResponse.json({ error: 'Failed to save filing proof' }, { status: 500 });
+        }
+      } else {
+        if (!report.county_fips) {
+          return NextResponse.json(
+            { error: 'County rules must be verified before filing proof can be stored.' },
+            { status: 409 }
+          );
+        }
+        const { error: proofError } = await adminSupabase.from('form_submissions').insert({
+          report_id: id,
+          county_fips: report.county_fips,
+          submission_method: report.filing_method ?? 'online',
+          ...proofRow,
+        });
+        if (proofError) {
+          apiLogger.error({ err: proofError.message, reportId: id }, '[api/reports/[id]] Filing proof insert failed');
+          return NextResponse.json({ error: 'Failed to save filing proof' }, { status: 500 });
+        }
+      }
+    }
+
+    if (Object.keys(updates).length === 0 && !hasProofUpdate) {
       return NextResponse.json(
         { error: 'No valid fields to update' },
         { status: 400 }
       );
+    }
+
+    if (Object.keys(updates).length === 0 && hasProofUpdate) {
+      return NextResponse.json({ success: true });
     }
 
     const { error: updateError } = await adminSupabase
