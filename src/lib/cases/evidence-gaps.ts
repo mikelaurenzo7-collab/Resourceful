@@ -71,6 +71,16 @@ export function buildEvidenceGaps(input: EvidenceGapInput): EvidenceGap[] {
     }
   }
 
+  if (caseView.nextAction.kind === 'correct_filing') {
+    gaps.push({
+      id: 'filing-correction',
+      title: 'Rejected filing correction',
+      detail:
+        'The filing is rejected, not accepted. An upload alone does not prove acceptance. Correct the packet and wait for durable acceptance proof.',
+      severity: 'required',
+    });
+  }
+
   if (caseView.nextAction.kind === 'record_filing_proof') {
     gaps.push({
       id: 'filing-proof',

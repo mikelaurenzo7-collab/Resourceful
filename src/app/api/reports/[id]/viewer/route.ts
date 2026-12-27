@@ -311,6 +311,7 @@ export async function GET(
     // County filing info
     outcomeReportedAt: report.outcome_reported_at ?? null,
     appealOutcome: report.appeal_outcome ?? null,
+    countyFips: report.county_fips,
     county: countyRule ? {
       name: countyRule.county_name,
       state: countyRule.state_name,

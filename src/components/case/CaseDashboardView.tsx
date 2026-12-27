@@ -9,7 +9,9 @@ import CaseStatusStrip from '@/components/case/CaseStatusStrip';
 import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
+import FilingStatusCard from '@/components/case/FilingStatusCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import VerificationTaskCard from '@/components/case/VerificationTaskCard';
 import { happensNextLabel, type CaseView } from '@/lib/cases';
 import type { EvidenceGap } from '@/lib/cases/evidence-gaps';
 import { formatCalendarDate } from '@/lib/utils/calendar-date';
@@ -112,12 +114,16 @@ export default function CaseDashboardView({
                     </Link>
                   </section>
                   <NextActionCard action={current.view.nextAction} />
+                  <FilingStatusCard filing={current.view.filing} />
                 </div>
                 <div className="space-y-4">
                   <DeadlineCard deadline={current.view.deadline} />
                   <EvidenceGapsCard gaps={current.gaps} />
                 </div>
               </section>
+              {current.view.verificationTasks.map((task) => (
+                <VerificationTaskCard key={task.id} task={task} />
+              ))}
 
               <CaseTimeline steps={current.view.timeline} />
 

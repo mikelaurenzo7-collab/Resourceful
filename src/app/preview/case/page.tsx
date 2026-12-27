@@ -9,7 +9,9 @@ import CaseStatusStrip from '@/components/case/CaseStatusStrip';
 import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
+import FilingStatusCard from '@/components/case/FilingStatusCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import VerificationTaskCard from '@/components/case/VerificationTaskCard';
 import { happensNextLabel } from '@/lib/cases';
 import { isDesignPreviewEnabled } from '@/lib/design-preview/enabled';
 import { buildDesignPreviewCase } from '@/lib/design-preview/fixture';
@@ -84,6 +86,10 @@ export default function PreviewCasePage() {
         </div>
 
         <NextActionCard action={{ ...preview.view.nextAction, href: '/preview/case' }} />
+        <FilingStatusCard filing={preview.view.filing} />
+        {preview.view.verificationTasks.map((task) => (
+          <VerificationTaskCard key={task.id} task={task} />
+        ))}
 
         <div className="grid gap-4 md:grid-cols-2">
           <DeadlineCard deadline={preview.view.deadline} />

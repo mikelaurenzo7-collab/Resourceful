@@ -14,6 +14,7 @@ describe('filingProofFromFormSubmission', () => {
       confirmationNumber: 'WEB-22',
       trackingNumber: '9400 1111',
       receiptRecorded: true,
+      uploadRecorded: false,
     });
   });
 
@@ -28,7 +29,8 @@ describe('filingProofFromFormSubmission', () => {
     ).toEqual({
       confirmationNumber: null,
       trackingNumber: null,
-      receiptRecorded: true,
+      receiptRecorded: false,
+      uploadRecorded: true,
     });
   });
 });

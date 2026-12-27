@@ -60,6 +60,8 @@ export interface WizardState {
   // Step 3: Situation
   propertyIssues: string[]; // IDs from PROPERTY_ISSUES
   additionalNotes: string;
+  ownershipKind: 'individual' | 'entity' | 'unknown' | null;
+  township: string;
   ownerOccupied: boolean | null;
   ownerOccupiedAreaPct: string;
   yearsOwned: YearsOwnedRange | '';
@@ -111,6 +113,8 @@ const INITIAL_STATE: WizardState = {
   taxBillData: null,
   propertyIssues: [],
   additionalNotes: '',
+  ownershipKind: null,
+  township: '',
   ownerOccupied: null,
   ownerOccupiedAreaPct: '',
   yearsOwned: '',

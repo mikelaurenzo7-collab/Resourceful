@@ -11,7 +11,9 @@ import CaseLegalNotice from '@/components/case/CaseLegalNotice';
 import CaseTimeline from '@/components/case/CaseTimeline';
 import DeadlineCard from '@/components/case/DeadlineCard';
 import EvidenceGapsCard from '@/components/case/EvidenceGapsCard';
+import FilingStatusCard from '@/components/case/FilingStatusCard';
 import NextActionCard from '@/components/case/NextActionCard';
+import VerificationTaskCard from '@/components/case/VerificationTaskCard';
 import CaseStatusStrip from '@/components/case/CaseStatusStrip';
 import ReportMarkdown from '@/components/case/ReportMarkdown';
 import { getNarrativeDisplayName } from '@/lib/report-narratives';
@@ -85,6 +87,7 @@ interface ViewerPayload {
   filingGuide?: string | null;
   deliveredAt?: string | null;
   county?: CountyInfo | null;
+  countyFips?: string | null;
   outcomeReportedAt?: string | null;
   appealOutcome?: string | null;
   caseStrengthScore?: number | null;
@@ -239,6 +242,7 @@ function CaseWorkspaceInner() {
               appeal_window_end_month: data.county.appealWindowEndMonth ?? null,
               appeal_window_end_day: data.county.appealWindowEndDay ?? null,
               current_tax_year: data.county.currentTaxYear,
+              county_fips: data.countyFips ?? '',
               hearing_typically_required: data.county.hearingTypicallyRequired,
               appeal_board_name: data.county.appealBoardName,
               appeal_form_name: data.county.appealFormName,
@@ -263,6 +267,12 @@ function CaseWorkspaceInner() {
             submission_status: data.formSubmission.submissionStatus,
           }
         : null,
+      jurisdiction: {
+        countyFips: data.countyFips ?? null,
+        countyName: data.county?.name ?? null,
+        ownershipKind: 'unknown',
+        sourceVerified: false,
+      },
     });
   }, [data, reportId]);
 
@@ -382,10 +392,14 @@ function CaseWorkspaceInner() {
                 </section>
               )}
               <NextActionCard action={caseView.nextAction} />
+              <FilingStatusCard filing={caseView.filing} />
               <div className="grid gap-4 md:grid-cols-2">
                 <DeadlineCard deadline={caseView.deadline} />
                 <EvidenceGapsCard gaps={gaps} />
               </div>
+              {caseView.verificationTasks.map((task) => (
+                <VerificationTaskCard key={task.id} task={task} />
+              ))}
               {data.ready && (
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-gold/10 p-4">

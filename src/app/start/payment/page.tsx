@@ -7,6 +7,8 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 
 import { PROPERTY_ISSUES, PropertyIssueIcon, clearBrowserWizardProgress, useWizard } from '@/components/intake/WizardLayout';
 import WeakCaseSaleRefusal from '@/components/intake/WeakCaseSaleRefusal';
+import VerificationTaskCard from '@/components/case/VerificationTaskCard';
+import { evaluateJourneyC } from '@/lib/jurisdiction/journey-c';
 import Button from '@/components/ui/Button';
 import { formatPrice, getPriceBreakdown, getPriceCents, TAX_BILL_DISCOUNT } from '@/config/pricing';
 import PriceBreakdown from '@/components/pricing/PriceBreakdown';
@@ -415,6 +417,17 @@ export default function PaymentPage() {
   );
   const saleReadiness = useMemo(() => caseSaleReadinessFromWizard(state), [state]);
   const appealSaleRefused = isTaxAppeal && !saleReadiness.appealSaleAllowed;
+  const journeyC = useMemo(
+    () =>
+      evaluateJourneyC({
+        countyName: state.address?.county,
+        township: state.township,
+        forumId: state.ownershipKind === 'entity' ? 'cook_board_individual_owner' : 'cook_assessor_smartfile',
+        ownershipKind: state.ownershipKind,
+        sourceVerified: false,
+      }),
+    [state.address?.county, state.township, state.ownershipKind]
+  );
 
   useEffect(() => {
     setCurrentStep(5);
@@ -570,6 +583,11 @@ export default function PaymentPage() {
       return;
     }
 
+    if (state.serviceType === 'tax_appeal' && journeyC.kind !== 'none') {
+      setCreateError('Checkout stays closed for this filing window, ownership path, or filing status.');
+      return;
+    }
+
     if (state.serviceType === 'tax_appeal' && jurisdictionGate.status !== 'verified') {
       setCreateError('Checkout stays closed until the filing forum, deadline, authority, and forms are verified.');
       return;
@@ -685,6 +703,29 @@ export default function PaymentPage() {
             onDocumentIssues={() => router.push('/start/situation')}
             onStartOver={() => router.push('/start')}
           />
+        </main>
+      );
+    }
+
+    if (isTaxAppeal && journeyC.kind !== 'none') {
+      return (
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <header className="mb-10 text-center animate-fade-in">
+            <span className="rf-kicker">Checkout</span>
+            <h1 className="mt-2 font-display text-3xl text-cream">Checkout stays closed</h1>
+            <p className="mx-auto mt-3 max-w-2xl text-cream/60">
+              {journeyC.headline}. No payment is collected.
+            </p>
+          </header>
+          <div role="alert" className="rounded-xl border border-amber-500/25 bg-amber-500/[0.055] px-5 py-4">
+            <p className="text-sm font-medium text-amber-200">{journeyC.headline}</p>
+            <p className="mt-2 text-sm leading-relaxed text-cream/60">{journeyC.message}</p>
+          </div>
+          <div className="mt-5 space-y-4">
+            {journeyC.verificationTasks.map((task) => (
+              <VerificationTaskCard key={task.id} task={task} />
+            ))}
+          </div>
         </main>
       );
     }

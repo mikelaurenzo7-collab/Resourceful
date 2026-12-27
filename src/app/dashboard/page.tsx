@@ -133,6 +133,12 @@ export default async function DashboardPage() {
         countyRule: toCaseCountyRuleInput(report.county_fips ? countyByFips.get(report.county_fips) : null),
         filingProof: filingProofFromFormSubmission(submission),
         formSubmission: toCaseFormSubmissionInput(submission),
+        jurisdiction: {
+          countyFips: report.county_fips,
+          countyName: report.county,
+          ownershipKind: 'unknown',
+          sourceVerified: false,
+        },
       }),
     };
   });

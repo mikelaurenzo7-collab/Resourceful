@@ -5,13 +5,18 @@ import {
 } from '@/lib/dashboard/report-status';
 import { resolvePipelineStageIndex } from '@/lib/dashboard/pipeline-progress';
 import { isFinalAppealOutcome } from '@/lib/outcomes/lifecycle';
+import { evaluateJourneyC } from '@/lib/jurisdiction/journey-c';
+import type { VerificationTask } from '@/lib/jurisdiction/verification-task';
 import { buildCaseDeadline } from './deadline';
 import {
   hasClaimedFiling,
   hasDurableFilingProof,
+  hasFilingAcceptance,
   hasReceiptRecorded,
+  hasUploadRecorded,
   isAuthorizationRequiredStatus,
   isPacketReadyStatus,
+  isRejectedFilingStatus,
   normalizeFilingStatus,
   resolveConfirmationNumber,
   resolveFilingProofState,
@@ -242,12 +247,16 @@ function buildTimeline(input: {
     step(
       'filing',
       'Appeal filed',
-      filing.provenFiled
-        ? 'Durable filing proof is on record.'
-        : filing.claimedFiled
-          ? 'A filing date and method were recorded. The appeal is not treated as filed until a confirmation number or receipt is saved.'
-          : 'Filing is complete only after confirmation, a receipt, or certified-mail tracking is recorded.',
-      filing.provenFiled,
+      filing.proofState === 'rejected'
+        ? 'The filing was rejected and needs correction. It is not accepted. An upload alone does not prove acceptance.'
+        : filing.accepted
+          ? 'Durable acceptance proof is on record.'
+          : filing.provenFiled
+            ? 'Durable filing proof is on record. Acceptance is a separate authority decision.'
+            : filing.claimedFiled
+              ? 'A filing date and method were recorded. The appeal is not treated as filed until a confirmation number or receipt is saved.'
+              : 'Filing is complete only after confirmation, a receipt, or certified-mail tracking is recorded.',
+      filing.provenFiled && filing.proofState !== 'rejected',
       filing.provenFiled ? filing.filedAt : null
     ),
     step(
@@ -305,6 +314,8 @@ export function happensNextLabel(kind: CaseNextAction['kind']): string {
       return 'Confirm the county date';
     case 'verify_authority':
       return 'File in your own name';
+    case 'correct_filing':
+      return 'Correct and resubmit';
     case 'file_appeal':
       return 'Record confirmation or a receipt';
     case 'record_filing_proof':
@@ -328,8 +339,9 @@ function buildNextAction(input: {
   filing: CaseFilingView;
   deadlineRequiresVerification: boolean;
   countyRule: CaseCountyRuleInput | null | undefined;
+  journeyKind: ReturnType<typeof evaluateJourneyC>['kind'];
 }): CaseNextAction {
-  const { report, taxAppeal, filing, deadlineRequiresVerification, countyRule } = input;
+  const { report, taxAppeal, filing, deadlineRequiresVerification, countyRule, journeyKind } = input;
   const href = reportHref(report.id);
   const statusMessage = getCustomerStatusMessage(report.status, report.pipeline_error_log);
 
@@ -423,6 +435,26 @@ function buildNextAction(input: {
     );
   }
 
+  if (filing.proofState === 'rejected' || isRejectedFilingStatus(report.filing_status)) {
+    return action(
+      'correct_filing',
+      'Correct the rejected filing',
+      'This filing is rejected, not accepted. An upload alone does not prove acceptance. Correct the packet and wait for durable acceptance proof.',
+      href,
+      true
+    );
+  }
+
+  if (journeyKind === 'entity_owner') {
+    return action(
+      'verify_authority',
+      'Route for qualified counsel review',
+      'Board of Review individual-owner self-filing is not offered for an entity owner. A licensed attorney must review this case. Checkout stays closed.',
+      href,
+      true
+    );
+  }
+
   if (filing.proofState === 'claimed_without_proof') {
     return action(
       'record_filing_proof',
@@ -512,8 +544,15 @@ function buildFilingView(input: CaseViewInput, taxAppeal: boolean): CaseFilingVi
   const confirmationNumber = resolveConfirmationNumber(input);
   const trackingNumber = resolveTrackingNumber(input.filingProof);
   const receiptRecorded = hasReceiptRecorded(input.filingProof);
-  const provenFiled = taxAppeal && hasDurableFilingProof(input);
+  const uploadRecorded = hasUploadRecorded(input.filingProof);
+  const rejected = isRejectedFilingStatus(input.report.filing_status);
+  const provenFiled = taxAppeal && !rejected && hasDurableFilingProof(input);
   const claimedFiled = taxAppeal && hasClaimedFiling(input.report);
+  const accepted = taxAppeal && hasFilingAcceptance({
+    filingProof: input.filingProof,
+    formSubmission: input.formSubmission,
+    filingStatus: input.report.filing_status,
+  });
 
   return {
     status: normalizeFilingStatus(input.report.filing_status),
@@ -529,7 +568,45 @@ function buildFilingView(input: CaseViewInput, taxAppeal: boolean): CaseFilingVi
     confirmationNumber,
     trackingNumber,
     receiptRecorded,
+    uploadRecorded,
+    accepted,
   };
+}
+
+function collectVerificationTasks(
+  input: CaseViewInput,
+  deadlineRequiresVerification: boolean
+): { journey: ReturnType<typeof evaluateJourneyC>; tasks: VerificationTask[] } {
+  const taxAppeal = input.report.service_type === 'tax_appeal';
+  const journey = taxAppeal
+    ? evaluateJourneyC({
+        countyFips: input.jurisdiction?.countyFips ?? input.countyRule?.county_fips,
+        countyName: input.jurisdiction?.countyName,
+        township: input.jurisdiction?.township,
+        forumId: input.jurisdiction?.forumId,
+        ownershipKind: input.jurisdiction?.ownershipKind,
+        filingStatus: input.report.filing_status,
+        uploadRecorded: hasUploadRecorded(input.filingProof),
+        confirmationNumber: resolveConfirmationNumber(input),
+        trackingNumber: resolveTrackingNumber(input.filingProof),
+        assignedOperator: input.jurisdiction?.assignedOperator,
+        sourceVerified: input.jurisdiction?.sourceVerified,
+      })
+    : { kind: 'none' as const, checkoutAllowed: true, verificationTasks: [] };
+
+  const tasks = [...journey.verificationTasks];
+  if (deadlineRequiresVerification && !tasks.some((task) => task.topic === 'deadline')) {
+    tasks.push({
+      id: 'verify-deadline',
+      topic: 'deadline',
+      title: 'Verify the appeal deadline',
+      detail: 'The filing deadline is unknown or unverified. Confirm the current county deadline before filing.',
+      owner: input.jurisdiction?.assignedOperator?.trim() || null,
+      urgency: 'critical',
+      followUp: 'Confirm the official deadline before any filing date is promised.',
+    });
+  }
+  return { journey, tasks };
 }
 
 /**
@@ -539,7 +616,24 @@ function buildFilingView(input: CaseViewInput, taxAppeal: boolean): CaseFilingVi
 export function buildCaseView(input: CaseViewInput): CaseView {
   const taxAppeal = isTaxAppealCase(input.report);
   const filing = buildFilingView(input, taxAppeal);
-  const deadline = taxAppeal ? buildCaseDeadline(input.countyRule) : null;
+  let deadline = taxAppeal ? buildCaseDeadline(input.countyRule) : null;
+  const { journey, tasks } = collectVerificationTasks(
+    input,
+    Boolean(deadline?.requiresVerification)
+  );
+
+  if (journey.kind === 'closed_window') {
+    deadline = {
+      date: null,
+      daysRemaining: null,
+      confidence: 'unknown',
+      source: 'unknown',
+      urgencyLevel: 'critical',
+      displayText: journey.message,
+      requiresVerification: true,
+    };
+  }
+
   const pipelineStageIndex = resolvePipelineStageIndex(
     input.report.status,
     parsePipelineStageNumber(input.report.pipeline_last_completed_stage)
@@ -564,6 +658,7 @@ export function buildCaseView(input: CaseViewInput): CaseView {
       filing,
       deadlineRequiresVerification: Boolean(deadline?.requiresVerification),
       countyRule: input.countyRule,
+      journeyKind: journey.kind,
     }),
     deadline,
     filing,
@@ -572,6 +667,7 @@ export function buildCaseView(input: CaseViewInput): CaseView {
       reportedAt: input.report.outcome_reported_at,
       savingsCents: input.report.actual_savings_cents,
     },
+    verificationTasks: tasks,
   };
 }
 

@@ -32,7 +32,31 @@ export function resolveTrackingNumber(
 }
 
 export function hasReceiptRecorded(filingProof?: CaseFilingProofInput | null): boolean {
-  return filingProof?.receiptRecorded === true || nonempty(filingProof?.receiptUrl);
+  return filingProof?.receiptRecorded === true;
+}
+
+export function hasUploadRecorded(filingProof?: CaseFilingProofInput | null): boolean {
+  return filingProof?.uploadRecorded === true || nonempty(filingProof?.receiptUrl);
+}
+
+export function isRejectedFilingStatus(status: string | null | undefined): boolean {
+  return normalizeFilingStatus(status) === 'rejected';
+}
+
+/**
+ * Acceptance requires durable authority proof. An upload alone is never enough.
+ */
+export function hasFilingAcceptance(input: {
+  filingProof?: CaseFilingProofInput | null;
+  formSubmission?: CaseFormSubmissionInput | null;
+  filingStatus?: string | null;
+}): boolean {
+  if (isRejectedFilingStatus(input.filingStatus)) return false;
+  if (input.formSubmission?.submission_status === 'accepted') return true;
+  return Boolean(
+    resolveConfirmationNumber(input) ||
+      resolveTrackingNumber(input.filingProof)
+  );
 }
 
 /**
@@ -77,6 +101,7 @@ export function resolveFilingProofState(input: {
 
   const status = normalizeFilingStatus(input.report.filing_status);
   const outcome = input.report.appeal_outcome;
+  if (isRejectedFilingStatus(status)) return 'rejected';
   if (outcome && outcome !== 'pending') return 'decided';
   if (status === 'closed') return 'decided';
   if (status === 'hearing_scheduled' || status === 'decision_pending') {

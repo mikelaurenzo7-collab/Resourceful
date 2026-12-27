@@ -9,6 +9,8 @@ const residentialAppeal: EvidenceReadinessInput = {
   propertyIssues: ['water_damage'],
   additionalNotes: '',
   desiredOutcome: '',
+  ownershipKind: 'individual',
+  township: '',
   ownerOccupied: true,
   ownerOccupiedAreaPct: '',
   yearsOwned: '1_to_3',

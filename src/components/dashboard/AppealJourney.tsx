@@ -85,6 +85,7 @@ export default function AppealJourney({
       appealOutcome === 'pending' ||
       finalOutcome);
   const caseClosed = localFilingStatus === 'closed' || finalOutcome;
+  const filingRejected = localFilingStatus === 'rejected' || filingStatus === 'rejected';
 
   const markClaimed = async (method: string) => {
     setSaving(true);
@@ -210,11 +211,12 @@ export default function AppealJourney({
           Filing record
         </p>
         <h3 className="text-sm font-medium text-cream mt-1">
-          A date and method do not equal a filed appeal
+          {filingRejected ? 'Filing rejected — correction required' : 'A date and method do not equal a filed appeal'}
         </h3>
         <p className="text-[11px] text-cream/40 mt-1 leading-relaxed">
-          Record confirmation, a receipt, or certified-mail tracking before this case is treated as filed.
-          A packet marked ready is not filed.
+          {filingRejected
+            ? 'This filing is rejected, not accepted. An upload alone does not prove the authority accepted it.'
+            : 'Record confirmation, a receipt, or certified-mail tracking before this case is treated as filed. A packet marked ready is not filed. An upload alone does not prove acceptance.'}
         </p>
       </div>
 

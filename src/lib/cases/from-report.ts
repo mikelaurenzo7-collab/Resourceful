@@ -127,14 +127,15 @@ export function filingProofFromFormSubmission(
       ? nonemptyString(submission.notes.slice('tracking:'.length))
       : null;
   const appNotes = proofFromAppNotes(submission.notes);
+  const uploadRecorded = appNotes.receiptRecorded;
   const receiptRecorded =
     prefill?.receipt_recorded === true ||
-    submission.submission_status === 'confirmed' ||
-    appNotes.receiptRecorded;
+    submission.submission_status === 'confirmed';
 
   return {
     confirmationNumber: nonemptyString(submission.confirmation_number) ?? appNotes.confirmationNumber,
     trackingNumber: trackingFromPrefill ?? trackingFromNotes,
     receiptRecorded,
+    uploadRecorded,
   };
 }

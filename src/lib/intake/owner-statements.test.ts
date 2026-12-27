@@ -9,6 +9,8 @@ import {
 const baseInput: IntakeOwnerStatementInput = {
   serviceType: 'tax_appeal',
   propertyType: 'residential',
+  ownershipKind: 'individual',
+  township: '',
   ownerOccupied: true,
   ownerOccupiedAreaPct: '',
   yearsOwned: '3_to_5',
@@ -37,6 +39,7 @@ const baseInput: IntakeOwnerStatementInput = {
 describe('intake owner statements', () => {
   it('requires occupancy, years owned, and prior appeal for tax appeals', () => {
     expect(situationAnswersComplete({ ...baseInput, ownerOccupied: null })).toBe(false);
+    expect(situationAnswersComplete({ ...baseInput, ownershipKind: null })).toBe(false);
     expect(situationAnswersComplete(baseInput)).toBe(true);
   });
 
